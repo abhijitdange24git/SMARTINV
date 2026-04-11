@@ -1,14 +1,10 @@
 package com.inventory.entity;
 
 import jakarta.persistence.*;
-import lombok.*;
 import java.math.BigDecimal;
 
 @Entity
 @Table(name = "purchase_order_items")
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
 public class PurchaseOrderItem {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -24,6 +20,18 @@ public class PurchaseOrderItem {
 
     private int quantity;
     private BigDecimal unitPrice;
+
+    public PurchaseOrderItem() {
+    }
+
+    public PurchaseOrderItem(Long id, PurchaseOrder purchaseOrder, Product product, int quantity,
+            BigDecimal unitPrice) {
+        this.id = id;
+        this.purchaseOrder = purchaseOrder;
+        this.product = product;
+        this.quantity = quantity;
+        this.unitPrice = unitPrice;
+    }
 
     public Long getId() {
         return id;

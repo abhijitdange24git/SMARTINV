@@ -2,12 +2,20 @@
 
 <body>
     <div id="dashboard_content">
+        <div th:if="${alertBannerMessage}" class="alert-banner">
+            <div class="alert-banner-icon">!</div>
+            <div>
+                <div class="alert-banner-title">AI Alert</div>
+                <div th:text="${alertBannerMessage}">2 products are at risk of stockout. Immediate action required.</div>
+            </div>
+        </div>
+
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem;">
             <div>
                 <h1 style="font-weight: 800; font-size: 2.25rem; letter-spacing: -0.025em;">Welcome, <span
                         sec:authentication="name" style="color: var(--primary);">User</span>!</h1>
-                <p style="color: var(--text-secondary); margin-top: 0.5rem;">Enterprise intelligence and real-time
-                    inventory oversight.</p>
+                <p style="color: var(--text-secondary); margin-top: 0.5rem;">AI-powered decision support for smarter
+                    inventory planning.</p>
             </div>
             <div
                 style="background: rgba(255,255,255,0.05); padding: 0.75rem 1.25rem; border-radius: 1rem; border: 1px solid var(--border); text-align: right;">
@@ -23,47 +31,105 @@
             </div>
         </div>
 
-        <!-- Key Metrics Row -->
         <div class="stat-grid">
             <div class="card stat-card">
                 <p class="stat-label">Total Inventory</p>
                 <p class="stat-value" th:text="${totalProducts}">0</p>
-                <p class="stat-trend trend-up"><span>↑</span> 12% from last month</p>
+                <p class="stat-trend trend-up">Decision system actively monitoring all products</p>
             </div>
-            <div class="card stat-card">
-                <p class="stat-label">Risk Level: High</p>
+            <div class="card stat-card card-critical">
+                <p class="stat-label">Critical Stock Alerts</p>
                 <p class="stat-value text-danger" th:text="${lowStockAlerts}">0</p>
-                <p class="stat-trend">Items below reorder point</p>
+                <p class="stat-trend">Immediate action required on high-risk products</p>
             </div>
-            <div class="card stat-card">
-                <p class="stat-label">Procurement Orders</p>
-                <p class="stat-value" style="color: var(--info);">5</p>
-                <p class="stat-trend">3 Pending Approval</p>
+            <div class="card stat-card card-warning">
+                <p class="stat-label">AI Decisions Issued</p>
+                <p class="stat-value" style="color: var(--info);" th:text="${criticalProductsCount}">0</p>
+                <p class="stat-trend">Priority recommendations generated today</p>
             </div>
         </div>
 
-        <!-- Visualization Row -->
+        <div class="insight-grid">
+            <div id="aiInsightCard" class="card"
+                th:classappend="${selectedPrediction.stockStatus == 'CRITICAL' ? ' card-critical' : (selectedPrediction.stockStatus == 'WARNING' ? ' card-warning' : ' card-safe')}">
+                <div class="insight-title">AI Insight</div>
+                <div id="aiInsightMessage" class="insight-copy"
+                    th:text="${selectedPrediction.aiInsightMessage ?: 'Select a product to view AI insight.'}">
+                    Select a product to view AI insight.
+                </div>
+            </div>
+            <div class="card card-safe">
+                <div class="insight-title">Demand Insight</div>
+                <div id="demandInsightMessage" class="insight-copy"
+                    th:text="${selectedPrediction.demandInsight ?: 'Demand trend is stable'}">Demand trend is stable</div>
+            </div>
+            <div class="card card-warning">
+                <div class="insight-title">Smart Recommendation</div>
+                <div id="recommendationMessage" class="insight-copy"
+                    th:text="${selectedPrediction.recommendationMessage ?: 'Stock level is sufficient'}">Stock level is sufficient</div>
+                <div id="recommendationDetail" class="recommendation-copy"
+                    th:text="|Order ${selectedPrediction.recommendedReorderQty} units to avoid stockout.|">Order 0 units to avoid stockout.</div>
+            </div>
+        </div>
+
         <div class="viz-grid">
             <div class="card">
-                <h3 style="margin-bottom: 1.5rem;">Stock Levels vs. Reorder Points</h3>
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap;">
+                    <h3 style="margin: 0;">Last 7 Days Sales + AI Forecast</h3>
+                    <select id="predictionProductSelect"
+                        style="background: rgba(255,255,255,0.08); color: var(--text-primary); border: 1px solid var(--border); border-radius: 0.75rem; padding: 0.65rem 0.9rem;">
+                        <option th:each="p : ${predictions}" th:value="${p.productId}" th:text="${p.productName}"
+                            th:selected="${p.productId == selectedProductId}">Product</option>
+                    </select>
+                </div>
                 <canvas id="stockChart" height="100"></canvas>
             </div>
             <div class="card">
                 <h3 style="margin-bottom: 1.5rem;">Stockout Risk</h3>
                 <div style="padding: 1rem; text-align: center;">
                     <p style="font-size: 0.875rem; color: var(--text-secondary);">Critical Stockout Probability</p>
-                    <p style="font-size: 3rem; font-weight: 800; color: var(--danger);">14%</p>
-                    <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 1rem;">Based on current daily
-                        usage trends and lead times.</p>
+                    <p id="stockoutRiskValue" style="font-size: 3rem; font-weight: 800; color: var(--danger);"
+                        th:text="|${#numbers.formatDecimal(averageStockoutRisk, 1, 2)}%|">0%</p>
+                    <p style="margin-top: 1rem;">
+                        <span id="statusBadge"
+                            th:class="'badge badge-' + ${selectedPrediction.stockStatus != null ? selectedPrediction.stockStatus.toLowerCase() : 'safe'}"
+                            th:text="${selectedPrediction.stockStatus ?: 'SAFE'}">SAFE</span>
+                    </p>
+                    <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 1rem;">Based on stock runway,
+                        demand velocity, and lead-time exposure.</p>
                 </div>
             </div>
         </div>
 
-        <!-- Detail Table -->
+        <div class="stat-grid" style="margin-top: 2rem;">
+            <div class="card stat-card card-safe">
+                <p class="stat-label">Predicted Demand</p>
+                <p id="predictedDemandValue" class="stat-value"
+                    th:text="|${#numbers.formatDecimal(selectedPrediction.weeklyDemand, 1, 1)} units/week|">0.0 units/week</p>
+                <p class="stat-trend">Daily forecast converted into weekly business demand</p>
+            </div>
+            <div id="daysCard" class="card stat-card"
+                th:classappend="${selectedPrediction.stockStatus == 'CRITICAL' ? ' card-critical' : (selectedPrediction.stockStatus == 'WARNING' ? ' card-warning' : ' card-safe')}">
+                <p class="stat-label">Days to Stockout</p>
+                <p id="daysToStockoutValue" class="stat-value text-danger" th:text="${selectedPrediction.daysToStockout}">
+                    0</p>
+                <p id="alertMessageValue" class="stat-trend"
+                    th:text="${selectedPrediction.alertMessage ?: 'Stock level is sufficient'}">Stock level is sufficient</p>
+            </div>
+            <div class="card stat-card card-warning">
+                <p class="stat-label">Recommended Reorder</p>
+                <p id="reorderQtyValue" class="stat-value" style="color: var(--info);"
+                    th:text="${selectedPrediction.recommendedReorderQty}">0</p>
+                <p id="leadTimeValue" class="stat-trend"
+                    th:text="|Lead time: ${selectedPrediction.leadTimeDays} days|">Lead time: 0 days</p>
+            </div>
+        </div>
+
         <div class="table-container">
             <div
                 style="padding: 1.5rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
-                <h3 style="font-weight: 700;">Inventory Intelligence Report</h3>
+                <h3 style="font-weight: 700;">AI Decision Report</h3>
                 <a th:href="@{/reports/inventory/export}" class="btn btn-primary"
                     style="padding: 0.5rem 1rem; text-decoration: none;">Export Report</a>
             </div>
@@ -71,51 +137,87 @@
                 <thead>
                     <tr>
                         <th>Product Interface</th>
-                        <th>Availability</th>
-                        <th>Avg. Daily Consumption</th>
-                        <th>Runway (Days)</th>
-                        <th>System Status</th>
+                        <th>Weekly Demand</th>
+                        <th>Days Left</th>
+                        <th>AI Status</th>
+                        <th>Recommendation</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr th:each="p : ${predictions}">
+                    <tr th:each="p : ${predictions}"
+                        th:classappend="${p.stockStatus == 'CRITICAL' ? 'status-row-critical' : (p.stockStatus == 'WARNING' ? 'status-row-warning' : 'status-row-safe')}">
                         <td>
                             <div style="font-weight: 600;" th:text="${p.productName}">Product</div>
-                            <div style="font-size: 0.75rem; color: var(--text-muted);">SKU: PRD-001</div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);"
+                                th:text="|Stock: ${p.currentStock}|">Stock: 0</div>
                         </td>
-                        <td th:text="${p.currentStock}">0</td>
-                        <td th:text="${#numbers.formatDecimal(p.dailyUsage, 1, 2)}">0.00</td>
-                        <td th:text="${p.estimatedDaysLeft}">0</td>
+                        <td th:text="|${#numbers.formatDecimal(p.weeklyDemand, 1, 1)} units/week|">0.0 units/week</td>
+                        <td th:text="${p.daysToStockout}">0</td>
                         <td>
-                            <span th:if="${p.alertLevel != null}"
-                                th:class="'badge badge-' + ${p.alertLevel.toLowerCase()}"
-                                th:text="${p.alertLevel}">Normal</span>
-                            <span th:if="${p.alertLevel == null}" class="badge badge-normal">NORMAL</span>
+                            <span th:class="'badge badge-' + ${p.stockStatus != null ? p.stockStatus.toLowerCase() : 'safe'}"
+                                th:text="${p.stockStatus ?: 'SAFE'}">SAFE</span>
                         </td>
+                        <td th:text="${p.recommendationMessage}">Stock level is sufficient</td>
                     </tr>
                 </tbody>
             </table>
         </div>
 
         <script th:inline="javascript">
-            const predictions = /*[[${predictions}]]*/[];
+            const initialPrediction = /*[[${selectedPrediction}]]*/{};
+            const productSelect = document.getElementById('predictionProductSelect');
+            const predictedDemandValue = document.getElementById('predictedDemandValue');
+            const daysToStockoutValue = document.getElementById('daysToStockoutValue');
+            const stockoutRiskValue = document.getElementById('stockoutRiskValue');
+            const reorderQtyValue = document.getElementById('reorderQtyValue');
+            const alertMessageValue = document.getElementById('alertMessageValue');
+            const leadTimeValue = document.getElementById('leadTimeValue');
+            const aiInsightMessage = document.getElementById('aiInsightMessage');
+            const demandInsightMessage = document.getElementById('demandInsightMessage');
+            const recommendationMessage = document.getElementById('recommendationMessage');
+            const recommendationDetail = document.getElementById('recommendationDetail');
+            const statusBadge = document.getElementById('statusBadge');
+            const aiInsightCard = document.getElementById('aiInsightCard');
+            const daysCard = document.getElementById('daysCard');
 
             const ctx = document.getElementById('stockChart').getContext('2d');
-            new Chart(ctx, {
-                type: 'bar',
+            const stockChart = new Chart(ctx, {
+                type: 'line',
                 data: {
-                    labels: predictions.slice(0, 10).map(p => p.productName),
+                    labels: [],
                     datasets: [{
-                        label: 'Current Stock',
-                        data: predictions.slice(0, 10).map(p => p.currentStock),
-                        backgroundColor: 'rgba(99, 102, 241, 0.8)',
-                        borderRadius: 4
+                        label: 'Last 7 Days Sales',
+                        data: [],
+                        borderColor: 'rgba(99, 102, 241, 1)',
+                        backgroundColor: 'rgba(99, 102, 241, 0.18)',
+                        tension: 0.35,
+                        fill: true,
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    }, {
+                        label: 'AI Forecast',
+                        data: [],
+                        borderColor: 'rgba(245, 158, 11, 1)',
+                        backgroundColor: 'rgba(245, 158, 11, 1)',
+                        borderDash: [6, 6],
+                        tension: 0.2,
+                        fill: false,
+                        pointRadius: 0,
+                        pointHoverRadius: 0
+                    }, {
+                        label: 'Prediction Point',
+                        data: [],
+                        borderColor: 'rgba(239, 68, 68, 1)',
+                        backgroundColor: 'rgba(239, 68, 68, 1)',
+                        showLine: false,
+                        pointRadius: 7,
+                        pointHoverRadius: 9
                     }]
                 },
                 options: {
                     responsive: true,
                     plugins: {
-                        legend: { display: false }
+                        legend: { display: true }
                     },
                     scales: {
                         y: { beginAtZero: true, grid: { display: false } },
@@ -123,6 +225,86 @@
                     }
                 }
             });
+
+            function formatRisk(value) {
+                return `${Number(value || 0).toFixed(2)}%`;
+            }
+
+            function formatWeeklyDemand(value) {
+                return `${Number(value || 0).toFixed(1)} units/week`;
+            }
+
+            function applyStatusState(status) {
+                const normalized = (status || 'SAFE').toLowerCase();
+                statusBadge.className = `badge badge-${normalized}`;
+                statusBadge.textContent = status || 'SAFE';
+
+                aiInsightCard.className = 'card';
+                daysCard.className = 'card stat-card';
+
+                if (normalized === 'critical') {
+                    aiInsightCard.classList.add('card-critical');
+                    daysCard.classList.add('card-critical');
+                } else if (normalized === 'warning') {
+                    aiInsightCard.classList.add('card-warning');
+                    daysCard.classList.add('card-warning');
+                } else {
+                    aiInsightCard.classList.add('card-safe');
+                    daysCard.classList.add('card-safe');
+                }
+            }
+
+            function updateDashboardCards(prediction) {
+                predictedDemandValue.textContent = formatWeeklyDemand(prediction.weeklyDemand);
+                daysToStockoutValue.textContent = prediction.daysToStockout ?? 0;
+                stockoutRiskValue.textContent = formatRisk(prediction.stockoutRisk);
+                reorderQtyValue.textContent = prediction.recommendedReorderQty ?? 0;
+                alertMessageValue.textContent = prediction.alertMessage || 'Stock level is sufficient';
+                leadTimeValue.textContent = `Lead time: ${prediction.leadTimeDays || 0} days`;
+                aiInsightMessage.textContent = prediction.aiInsightMessage || 'AI guidance is unavailable.';
+                demandInsightMessage.textContent = prediction.demandInsight || 'Demand trend is stable';
+                recommendationMessage.textContent = prediction.recommendationMessage || 'Stock level is sufficient';
+                recommendationDetail.textContent = `Order ${prediction.recommendedReorderQty ?? 0} units to avoid stockout.`;
+                applyStatusState(prediction.stockStatus);
+            }
+
+            function updateChart(prediction) {
+                const history = prediction.last7DaysSales || [];
+                const labels = [...(prediction.salesDates || []), 'AI Forecast'];
+                const forecastSeries = new Array(history.length).fill(null);
+                forecastSeries.push(Number(prediction.predictedDemand || 0));
+                const predictionPoint = new Array(history.length).fill(null);
+                predictionPoint.push(Number(prediction.predictedDemand || 0));
+
+                stockChart.data.labels = labels;
+                stockChart.data.datasets[0].data = [...history, null];
+                stockChart.data.datasets[1].data = forecastSeries;
+                stockChart.data.datasets[2].data = predictionPoint;
+                stockChart.update();
+            }
+
+            function renderPrediction(prediction) {
+                updateDashboardCards(prediction);
+                updateChart(prediction);
+            }
+
+            if (initialPrediction && initialPrediction.productId) {
+                renderPrediction(initialPrediction);
+            }
+
+            if (productSelect) {
+                productSelect.addEventListener('change', async event => {
+                    const productId = event.target.value;
+                    const response = await fetch('/api/prediction/' + productId);
+
+                    if (!response.ok) {
+                        return;
+                    }
+
+                    const prediction = await response.json();
+                    renderPrediction(prediction);
+                });
+            }
         </script>
     </div>
 </body>

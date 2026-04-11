@@ -1,17 +1,30 @@
 package com.inventory.config;
 
+import com.inventory.security.RoleBasedAuthenticationSuccessHandler;
+import com.inventory.security.CustomAuthenticationFailureHandler;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
+
+        private final RoleBasedAuthenticationSuccessHandler authenticationSuccessHandler;
+        private final CustomAuthenticationFailureHandler authenticationFailureHandler;
+
+        public SecurityConfig(RoleBasedAuthenticationSuccessHandler authenticationSuccessHandler,
+                        CustomAuthenticationFailureHandler authenticationFailureHandler) {
+                this.authenticationSuccessHandler = authenticationSuccessHandler;
+                this.authenticationFailureHandler = authenticationFailureHandler;
+        }
 
         @Bean
         public static PasswordEncoder passwordEncoder() {
@@ -22,35 +35,51 @@ public class SecurityConfig {
         public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
                 http.csrf(csrf -> csrf.disable())
                                 .authorizeHttpRequests((authorize) -> authorize
-                                                .requestMatchers(new AntPathRequestMatcher("/debug/ping")).permitAll()
-                                                .requestMatchers(new AntPathRequestMatcher("/error")).permitAll()
-                                                .requestMatchers(new AntPathRequestMatcher("/register")).permitAll()
-                                                .requestMatchers(new AntPathRequestMatcher("/login")).permitAll()
-                                                .requestMatchers(new AntPathRequestMatcher("/css/**")).permitAll()
-                                                .requestMatchers(new AntPathRequestMatcher("/js/**")).permitAll()
-                                                .requestMatchers(new AntPathRequestMatcher("/images/**")).permitAll()
-                                                .requestMatchers(new AntPathRequestMatcher("/admin/**"))
+                                                .requestMatchers("/debug/ping").permitAll()
+                                                .requestMatchers("/error").permitAll()
+                                                .requestMatchers("/access-denied").permitAll()
+                                                .requestMatchers("/register").permitAll()
+                                                .requestMatchers("/login").permitAll()
+                                                .requestMatchers("/css/**").permitAll()
+                                                .requestMatchers("/js/**").permitAll()
+                                                .requestMatchers("/images/**").permitAll()
+                                                .requestMatchers("/img/**").permitAll()
+                                                .requestMatchers("/api/supplier/**", "/supplier/**")
+                                                .hasRole("SUPPLIER")
+                                                .requestMatchers("/admin/orders", "/admin/orders/**")
+                                                .hasAnyRole("ADMIN", "MANAGER")
+                                                .requestMatchers("/api/admin/**", "/admin/**", "/users/**")
                                                 .hasRole("ADMIN")
-                                                .requestMatchers(new AntPathRequestMatcher("/products/**"))
+                                                .requestMatchers("/api/products/**", "/products/**")
                                                 .hasAnyRole("ADMIN", "MANAGER")
-                                                .requestMatchers(new AntPathRequestMatcher("/sales/**"))
-                                                .hasAnyRole("ADMIN", "MANAGER", "STAFF")
-                                                .requestMatchers(new AntPathRequestMatcher("/suppliers/**"))
+                                                .requestMatchers("/api/suppliers/**", "/suppliers/**")
                                                 .hasAnyRole("ADMIN", "MANAGER")
-                                                .requestMatchers(new AntPathRequestMatcher("/reports/**"))
+                                                .requestMatchers("/api/purchase-orders/**")
+                                                .hasAnyRole("ADMIN", "MANAGER")
+                                                .requestMatchers("/api/reports/**", "/reports/**")
+                                                .hasAnyRole("ADMIN", "MANAGER")
+                                                .requestMatchers(HttpMethod.POST, "/sales/record")
+                                                .hasAnyRole("ADMIN", "STAFF", "MANAGER")
+                                                .requestMatchers("/api/sales/**", "/sales/**")
                                                 .hasAnyRole("ADMIN", "MANAGER", "STAFF")
+                                                .requestMatchers("/api/payments/**")
+                                                .hasRole("ADMIN")
+                                                .requestMatchers("/dashboard", "/metrics/**", "/api/prediction/**")
+                                                .hasAnyRole("ADMIN", "MANAGER")
                                                 .anyRequest().authenticated())
                                 .formLogin(
                                                 form -> form
                                                                 .loginPage("/login")
                                                                 .loginProcessingUrl("/login")
-                                                                .defaultSuccessUrl("/dashboard")
+                                                                .successHandler(authenticationSuccessHandler)
+                                                                .failureHandler(authenticationFailureHandler)
                                                                 .permitAll())
                                 .logout(
                                                 logout -> logout
-                                                                .logoutRequestMatcher(
-                                                                                new AntPathRequestMatcher("/logout"))
-                                                                .permitAll());
+                                                                .logoutUrl("/logout")
+                                                                .logoutSuccessUrl("/login?logout")
+                                                                .permitAll())
+                                .exceptionHandling(exception -> exception.accessDeniedPage("/access-denied"));
                 return http.build();
         }
 }

@@ -1,15 +1,49 @@
-<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::#sales_content})}">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+    th:replace="~{layout :: layout(~{::#sales_content})}">
 
 <body>
     <div id="sales_content">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1.25rem; margin-bottom: 2rem; flex-wrap: wrap;">
             <p style="color: var(--text-secondary);">Record and track stock movements and sales performance.</p>
+            <details sec:authorize="hasAnyRole('ADMIN', 'MANAGER')"
+                style="display: flex; flex-direction: column; align-items: flex-end;">
+                <summary class="btn btn-primary"
+                    style="min-height: 46px; list-style: none; cursor: pointer; display: inline-flex; align-items: center;">
+                    Download Sales Report
+                </summary>
+                <form th:action="@{/sales/report/export}" method="get"
+                    style="display: flex; gap: 0.75rem; align-items: end; flex-wrap: wrap; justify-content: flex-end; margin-top: 0.75rem;">
+                    <input type="hidden" name="applyFilter" value="true">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="reportStartDate">Report Start Date</label>
+                        <input type="date" id="reportStartDate" name="startDate" class="form-control"
+                            th:value="${selectedStartDate}" th:attr="max=${maxSaleDate}"
+                            style="min-width: 180px; padding: 0.75rem; border-radius: var(--radius); border: 1px solid var(--border);">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="reportEndDate">Report End Date</label>
+                        <input type="date" id="reportEndDate" name="endDate" class="form-control"
+                            th:value="${selectedEndDate}" th:attr="max=${maxSaleDate}"
+                            style="min-width: 180px; padding: 0.75rem; border-radius: var(--radius); border: 1px solid var(--border);">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="min-height: 46px;">
+                        Download Filtered Report
+                    </button>
+                    <a th:href="@{/sales/report/export}" class="btn"
+                        style="min-height: 46px; display: inline-flex; align-items: center; text-decoration: none; background: #e2e8f0; color: var(--text-primary);">
+                        Download All
+                    </a>
+                </form>
+            </details>
         </div>
 
         <div class="viz-grid">
-            <div class="card">
+            <div class="card" style="display: flex; flex-direction: column;">
                 <h3 style="margin-bottom: 1.5rem;">Record New Sale</h3>
-                <form th:action="@{/sales/record}" method="post">
+                <div th:if="${saleError}" style="background: #fee2e2; color: #b91c1c; padding: 0.875rem; border-radius: 0.75rem; margin-bottom: 1rem; font-size: 0.875rem; font-weight: 600; border: 1px solid #fecaca;">
+                    <span th:text="${saleError}">Sale date cannot be in the future.</span>
+                </div>
+                <form th:action="@{/sales/record}" method="post" sec:authorize="hasAnyRole('ADMIN', 'STAFF', 'MANAGER')">
                     <div class="form-group" style="margin-bottom: 1.5rem;">
                         <label for="productId">Select Product</label>
                         <select id="productId" name="productId" class="form-control"
@@ -24,6 +58,33 @@
                         <input type="number" id="quantity" name="quantity" class="form-control" min="1" required
                             style="width: 100%; padding: 0.75rem; border-radius: var(--radius); border: 1px solid var(--border);">
                     </div>
+                    <div class="form-group" style="margin-bottom: 1.5rem;">
+                        <label for="saleDate">Date Sold</label>
+                        <input type="date" id="saleDate" name="saleDate" class="form-control" required
+                            th:value="${defaultSaleDate}"
+                            th:attr="max=${maxSaleDate}"
+                            style="width: 100%; padding: 0.75rem; border-radius: var(--radius); border: 1px solid var(--border);">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 1.5rem;">
+                        <label for="paymentMethod">Payment Method</label>
+                        <select id="paymentMethod" name="paymentMethod" class="form-control"
+                            style="width: 100%; padding: 0.75rem; border-radius: var(--radius); border: 1px solid var(--border);">
+                            <option value="CASH">Cash</option>
+                            <option value="CARD">Card</option>
+                            <option value="UPI">UPI</option>
+                            <option value="BANK_TRANSFER">Bank Transfer</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 1.5rem;">
+                        <label for="paymentStatus">Payment Status</label>
+                        <select id="paymentStatus" name="paymentStatus" class="form-control"
+                            style="width: 100%; padding: 0.75rem; border-radius: var(--radius); border: 1px solid var(--border);">
+                            <option value="COMPLETED">Completed</option>
+                            <option value="PENDING">Pending</option>
+                            <option value="FAILED">Failed</option>
+                            <option value="REFUNDED">Refunded</option>
+                        </select>
+                    </div>
                     <button type="submit" class="btn btn-primary"
                         style="width: 100%; justify-content: center; padding: 1rem;">
                         Record Transaction
@@ -31,19 +92,61 @@
                 </form>
             </div>
 
-            <div class="card">
+            <div class="card" style="display: flex; flex-direction: column;">
                 <h3 style="margin-bottom: 1.5rem;">Sales Performance</h3>
-                <div style="text-align: center; padding: 2rem;">
+                <form th:action="@{/sales}" method="get"
+                    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; margin-top: 1.5rem; order: 2;">
+                    <input type="hidden" name="applyFilter" value="true">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="startDate">Start Date</label>
+                        <input type="date" id="startDate" name="startDate" class="form-control"
+                            th:value="${selectedStartDate}" th:attr="max=${maxSaleDate}"
+                            style="width: 100%; padding: 0.75rem; border-radius: var(--radius); border: 1px solid var(--border);">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="endDate">End Date</label>
+                        <input type="date" id="endDate" name="endDate" class="form-control"
+                            th:value="${selectedEndDate}" th:attr="max=${maxSaleDate}"
+                            style="width: 100%; padding: 0.75rem; border-radius: var(--radius); border: 1px solid var(--border);">
+                    </div>
+                    <div style="display: flex; align-items: end;">
+                        <button type="submit" class="btn btn-primary"
+                            style="width: 100%; justify-content: center; min-height: 46px;">
+                            Apply Filter
+                        </button>
+                    </div>
+                    <div th:if="${filterApplied}" style="display: flex; align-items: end;">
+                        <a th:href="@{/sales}" class="btn"
+                            style="width: 100%; justify-content: center; min-height: 46px; display: inline-flex; align-items: center; text-decoration: none; background: #e2e8f0; color: var(--text-primary);">
+                            Clear Filter
+                        </a>
+                    </div>
+                </form>
+                <div style="text-align: center; padding: 2rem; order: 1;">
                     <p style="font-size: 0.875rem; color: var(--text-muted);">Today's Revenue</p>
-                    <p style="font-size: 2.5rem; font-weight: 800; color: var(--success);">$4,285.00</p>
-                    <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 1rem;">+15.4% from yesterday</p>
+                    <p style="font-size: 2.5rem; font-weight: 800; color: var(--success);"
+                       th:text="${todaysRevenue != null ? '₹' + #numbers.formatDecimal(todaysRevenue, 1, 'COMMA', 2, 'POINT') : '₹0.00'}">₹0.00</p>
+                    <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border);">
+                        <p style="font-size: 0.8125rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">
+                            Total Revenue
+                        </p>
+                        <p style="font-size: 1.65rem; font-weight: 800; color: var(--text-primary); margin-top: 0.35rem;"
+                           th:text="${totalRevenue != null ? '₹' + #numbers.formatDecimal(totalRevenue, 1, 'COMMA', 2, 'POINT') : '₹0.00'}">₹0.00</p>
+                    </div>
+                    <div th:if="${filterApplied}" style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border);">
+                        <p style="font-size: 0.8125rem; color: var(--text-muted);" th:text="${revenueDateLabel}">Revenue for selected period</p>
+                        <p style="font-size: 2rem; font-weight: 800; color: var(--success); margin-top: 0.35rem;"
+                           th:text="${filteredRevenue != null ? '&#8377;' + #numbers.formatDecimal(filteredRevenue, 1, 'COMMA', 2, 'POINT') : '&#8377;0.00'}">&#8377;0.00</p>
+                        <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.35rem;"
+                           th:text="${filteredSalesCount == 1 ? '1 sale found in the selected period' : filteredSalesCount + ' sales found in the selected period'}">0 sales found in the selected period</p>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <div class="table-container">
+            <div class="table-container">
             <div style="padding: 1.5rem; border-bottom: 1px solid var(--border);">
-                <h3 style="font-weight: 700;">Recent Transactions</h3>
+                <h3 style="font-weight: 700;" th:text="${salesTableTitle}">All Sales History</h3>
             </div>
             <table>
                 <thead>
@@ -53,13 +156,33 @@
                         <th>Quantity</th>
                         <th>Unit Price</th>
                         <th>Total Amount</th>
+                        <th>Payment Method</th>
+                        <th>Status</th>
+                        <th>Invoice</th>
                     </tr>
                 </thead>
                 <tbody>
                     <!-- Recent sales logic would go here if provided in model -->
-                    <tr>
-                        <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 3rem;">
-                            Live transaction feed initialized. Data will populate as sales are recorded.
+                    <tr th:each="sale : ${sales}" th:if="${sales != null}">
+                        <td th:text="${#temporals.format(sale.saleDate, 'dd MMM yyyy HH:mm')}">Date</td>
+                        <td th:text="${sale.product.name}">Product</td>
+                        <td th:text="${sale.quantity}">Quantity</td>
+                        <td th:text="${'₹' + sale.unitPrice}">Unit Price</td>
+                        <td th:text="${'₹' + sale.totalPrice}" style="font-weight: bold;">Total Amount</td>
+                        <td th:text="${sale.paymentMethod != null ? sale.paymentMethod : 'N/A'}">Method</td>
+                        <td th:text="${sale.paymentStatus != null ? sale.paymentStatus : 'N/A'}"
+                            th:style="${sale.paymentStatus?.name() == 'COMPLETED' ? 'color: var(--success);' : (sale.paymentStatus == null ? 'color: var(--text-muted);' : 'color: var(--warning);')}">
+                            Status</td>
+                        <td>
+                            <a th:href="@{/sales/invoice/{saleId}(saleId=${sale.id})}" class="btn btn-primary"
+                                style="padding: 0.5rem 0.85rem; font-size: 0.75rem; text-decoration: none;">
+                                Download PDF
+                            </a>
+                        </td>
+                    </tr>
+                    <tr th:if="${sales == null or #lists.isEmpty(sales)}">
+                        <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 3rem;">
+                            <span th:text="${salesEmptyMessage}">No sales history is available yet.</span>
                         </td>
                     </tr>
                 </tbody>
@@ -69,3 +192,6 @@
 </body>
 
 </html>
+
+
+

@@ -1,18 +1,33 @@
 package com.inventory.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.NoArgsConstructor;
+import java.util.ArrayList;
+import java.util.List;
 
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
 public class PredictionDTO {
+    private Long productId;
     private String productName;
     private int currentStock;
-    private double dailyUsage;
-    private int estimatedDaysLeft;
-    private String alertLevel;
+    private int leadTimeDays;
+    private double predictedDemand;
+    private double weeklyDemand;
+    private int daysToStockout;
+    private double stockoutRisk;
+    private int recommendedReorderQty;
+    private String alertMessage;
+    private String stockStatus;
+    private String recommendationMessage;
+    private String demandInsight;
+    private String aiInsightMessage;
+    private List<String> salesDates = new ArrayList<>();
+    private List<Integer> last7DaysSales = new ArrayList<>();
+
+    public Long getProductId() {
+        return productId;
+    }
+
+    public void setProductId(Long productId) {
+        this.productId = productId;
+    }
 
     public String getProductName() {
         return productName;
@@ -30,27 +45,107 @@ public class PredictionDTO {
         this.currentStock = currentStock;
     }
 
-    public double getDailyUsage() {
-        return dailyUsage;
+    public int getLeadTimeDays() {
+        return leadTimeDays;
     }
 
-    public void setDailyUsage(double dailyUsage) {
-        this.dailyUsage = dailyUsage;
+    public void setLeadTimeDays(int leadTimeDays) {
+        this.leadTimeDays = leadTimeDays;
     }
 
-    public int getEstimatedDaysLeft() {
-        return estimatedDaysLeft;
+    public double getPredictedDemand() {
+        return predictedDemand;
     }
 
-    public void setEstimatedDaysLeft(int estimatedDaysLeft) {
-        this.estimatedDaysLeft = estimatedDaysLeft;
+    public void setPredictedDemand(double predictedDemand) {
+        this.predictedDemand = predictedDemand;
     }
 
-    public String getAlertLevel() {
-        return alertLevel;
+    public double getWeeklyDemand() {
+        return weeklyDemand;
     }
 
-    public void setAlertLevel(String alertLevel) {
-        this.alertLevel = alertLevel;
+    public void setWeeklyDemand(double weeklyDemand) {
+        this.weeklyDemand = weeklyDemand;
+    }
+
+    public int getDaysToStockout() {
+        return daysToStockout;
+    }
+
+    public void setDaysToStockout(int daysToStockout) {
+        this.daysToStockout = daysToStockout;
+    }
+
+    public double getStockoutRisk() {
+        return stockoutRisk;
+    }
+
+    public void setStockoutRisk(double stockoutRisk) {
+        this.stockoutRisk = stockoutRisk;
+    }
+
+    public int getRecommendedReorderQty() {
+        return recommendedReorderQty;
+    }
+
+    public void setRecommendedReorderQty(int recommendedReorderQty) {
+        this.recommendedReorderQty = recommendedReorderQty;
+    }
+
+    public String getAlertMessage() {
+        return alertMessage;
+    }
+
+    public void setAlertMessage(String alertMessage) {
+        this.alertMessage = alertMessage;
+    }
+
+    public String getStockStatus() {
+        return stockStatus;
+    }
+
+    public void setStockStatus(String stockStatus) {
+        this.stockStatus = stockStatus;
+    }
+
+    public String getRecommendationMessage() {
+        return recommendationMessage;
+    }
+
+    public void setRecommendationMessage(String recommendationMessage) {
+        this.recommendationMessage = recommendationMessage;
+    }
+
+    public String getDemandInsight() {
+        return demandInsight;
+    }
+
+    public void setDemandInsight(String demandInsight) {
+        this.demandInsight = demandInsight;
+    }
+
+    public String getAiInsightMessage() {
+        return aiInsightMessage;
+    }
+
+    public void setAiInsightMessage(String aiInsightMessage) {
+        this.aiInsightMessage = aiInsightMessage;
+    }
+
+    public List<String> getSalesDates() {
+        return salesDates;
+    }
+
+    public void setSalesDates(List<String> salesDates) {
+        this.salesDates = salesDates;
+    }
+
+    public List<Integer> getLast7DaysSales() {
+        return last7DaysSales;
+    }
+
+    public void setLast7DaysSales(List<Integer> last7DaysSales) {
+        this.last7DaysSales = last7DaysSales;
     }
 }

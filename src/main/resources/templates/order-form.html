@@ -2,51 +2,256 @@
 
 <body>
     <div id="order_form_content">
-        <div class="card" style="max-width: 800px; margin: 0 auto;">
-            <p style="color: var(--text-muted); margin-bottom: 2rem;">Initiate a new procurement request. The system
-                will track this through the approval workflow.</p>
+        <style>
+            .order-form-shell {
+                width: 100%;
+            }
 
-            <form th:action="@{/admin/orders/save}" th:object="${order}" method="post">
-                <div class="form-group">
-                    <label>Target Supplier</label>
-                    <select th:field="*{supplier.id}" class="form-control" style="padding: 0.75rem;">
-                        <option value="">Select an approved supplier...</option>
-                        <option th:each="sup : ${suppliers}" th:value="${sup.id}" th:text="${sup.name}"></option>
-                    </select>
-                </div>
+            .order-form-card {
+                position: relative;
+                overflow: hidden;
+                width: min(100%, 1280px);
+            }
 
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.5rem;">
-                    <div class="form-group">
-                        <label>Order Date</label>
-                        <input type="datetime-local" th:field="*{orderDate}" class="form-control" />
+            .order-form-card::before {
+                content: "";
+                position: absolute;
+                inset: 0 0 auto 0;
+                height: 5px;
+                background: linear-gradient(90deg, #6366f1, #0ea5e9, #22c55e);
+            }
+
+            .order-form-layout {
+                display: grid;
+                gap: 1.75rem;
+            }
+
+            .order-form-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .order-form-title {
+                margin: 0 0 0.35rem;
+                font-size: 1.35rem;
+                font-weight: 800;
+                letter-spacing: -0.03em;
+                color: #0f172a;
+            }
+
+            .order-form-copy {
+                max-width: 42rem;
+                color: var(--text-secondary);
+                line-height: 1.6;
+            }
+
+            .order-form-pill {
+                display: inline-flex;
+                align-items: center;
+                padding: 0.45rem 0.85rem;
+                border-radius: 999px;
+                background: #eef2ff;
+                color: #4338ca;
+                font-size: 0.78rem;
+                font-weight: 800;
+                text-transform: uppercase;
+                letter-spacing: 0.08em;
+                white-space: nowrap;
+            }
+
+            .order-form {
+                display: grid;
+                gap: 1.5rem;
+            }
+
+            .order-form-grid {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 1.25rem;
+            }
+
+            .order-field {
+                display: grid;
+                gap: 0.55rem;
+            }
+
+            .order-field.full-width {
+                grid-column: 1 / -1;
+            }
+
+            .order-label {
+                font-size: 0.78rem;
+                font-weight: 800;
+                text-transform: uppercase;
+                letter-spacing: 0.08em;
+                color: var(--text-secondary);
+            }
+
+            .order-helper {
+                font-size: 0.82rem;
+                color: var(--text-muted);
+                line-height: 1.5;
+            }
+
+            .order-input,
+            .order-select {
+                width: 100%;
+                min-height: 3.2rem;
+                padding: 0.9rem 1rem;
+                border-radius: 0.95rem;
+                border: 1px solid #cbd5e1;
+                background: linear-gradient(180deg, #ffffff, #f8fafc);
+                color: var(--text-primary);
+                font-size: 0.95rem;
+                transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+                appearance: none;
+            }
+
+            .order-input:focus,
+            .order-select:focus {
+                outline: none;
+                border-color: #6366f1;
+                background: #ffffff;
+                box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.14);
+            }
+
+            .order-select {
+                cursor: pointer;
+            }
+
+            .order-note {
+                padding: 1.35rem 1.5rem;
+                border-radius: 1rem;
+                border: 1px dashed #cbd5e1;
+                background: linear-gradient(180deg, #f8fafc, #ffffff);
+                text-align: center;
+            }
+
+            .order-note strong {
+                color: #0f172a;
+            }
+
+            .order-actions {
+                display: flex;
+                gap: 1rem;
+                padding-top: 1.5rem;
+                border-top: 1px solid var(--border);
+            }
+
+            .order-actions .btn {
+                min-height: 3.25rem;
+                justify-content: center;
+            }
+
+            .order-actions .btn-primary {
+                flex: 1;
+                font-size: 0.95rem;
+                font-weight: 700;
+            }
+
+            .btn-neutral {
+                background: #f1f5f9;
+                color: var(--text-primary);
+                text-decoration: none;
+                box-shadow: none;
+            }
+
+            .btn-neutral:hover {
+                background: #e2e8f0;
+                transform: translateY(-1px);
+            }
+
+            @media (max-width: 760px) {
+                .order-form-header {
+                    flex-direction: column;
+                    align-items: flex-start;
+                }
+
+                .order-form-grid {
+                    grid-template-columns: 1fr;
+                }
+
+                .order-actions {
+                    flex-direction: column;
+                }
+
+                .order-actions .btn,
+                .order-actions a {
+                    width: 100%;
+                }
+            }
+        </style>
+
+        <div class="order-form-shell">
+            <div class="card order-form-card">
+                <div class="order-form-layout">
+                    <div class="order-form-header">
+                        <div>
+                            <h2 class="order-form-title">Create Purchase Order</h2>
+                            <p class="order-form-copy">Initiate a new procurement request. The system will track this order through approval, supplier response, and payment.</p>
+                        </div>
+                        <span class="order-form-pill">Procurement</span>
                     </div>
-                    <div class="form-group">
-                        <label>Expected Delivery</label>
-                        <input type="datetime-local" th:field="*{expectedDeliveryDate}" class="form-control" />
-                    </div>
-                </div>
 
-                <div class="form-group" style="margin-top: 1.5rem;">
-                    <label>Total Estimated Amount ($)</label>
-                    <input type="number" step="0.01" th:field="*{totalAmount}" class="form-control"
-                        placeholder="0.00" />
-                </div>
+                    <form th:action="@{/admin/orders/save}" th:object="${order}" method="post" class="order-form">
+                        <div class="order-form-grid">
+                            <div class="order-field full-width">
+                                <label class="order-label" for="productId">Product</label>
+                                <select id="productId" name="productId" class="order-select" required>
+                                    <option value="">Select a product...</option>
+                                    <option th:each="product : ${products}" th:value="${product.id}"
+                                        th:text="${product.name + ' - Rs. ' + #numbers.formatDecimal(product.unitPrice, 1, 2)}"></option>
+                                </select>
+                                <p class="order-helper">Choose the inventory item this purchase order is replenishing.</p>
+                            </div>
 
-                <div
-                    style="background: #f8fafc; border: 1px dashed var(--border); border-radius: var(--radius); padding: 2rem; margin-top: 2rem; text-align: center;">
-                    <p style="font-size: 0.875rem; color: var(--text-muted);">PO Items and Line Detail Configuration
-                        would be expanded here in production. Currently creating a header-level procurement record.</p>
-                </div>
+                            <div class="order-field full-width">
+                                <label class="order-label" for="supplierId">Target Supplier</label>
+                                <select id="supplierId" th:field="*{supplier.id}" class="order-select">
+                                    <option value="">Select an approved supplier...</option>
+                                    <option th:each="sup : ${suppliers}" th:value="${sup.id}" th:text="${sup.name}"></option>
+                                </select>
+                                <p class="order-helper">Only approved suppliers should be assigned to new procurement requests.</p>
+                            </div>
 
-                <div
-                    style="display: flex; gap: 1rem; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border);">
-                    <button type="submit" class="btn btn-primary" style="flex: 1; justify-content: center;">Generate
-                        Purchase Order</button>
-                    <a th:href="@{/admin/orders}" class="btn"
-                        style="background: #f1f5f9; color: var(--text-primary); text-decoration: none; display: flex; align-items: center; justify-content: center;">Discard
-                        Draft</a>
+                            <div class="order-field">
+                                <label class="order-label" for="orderDate">Order Date</label>
+                                <input id="orderDate" type="date" name="orderDate" class="order-input"
+                                    th:value="${defaultOrderDate}" th:attr="max=${maxOrderDate}" />
+                                <p class="order-helper">Future order dates are not allowed.</p>
+                            </div>
+
+                            <div class="order-field">
+                                <label class="order-label" for="expectedDeliveryDate">Expected Delivery</label>
+                                <input id="expectedDeliveryDate" type="datetime-local" th:field="*{expectedDeliveryDate}" class="order-input" />
+                            </div>
+
+                            <div class="order-field">
+                                <label class="order-label" for="totalAmount">Total Estimated Amount (Rs.)</label>
+                                <input id="totalAmount" type="number" step="0.01" th:field="*{totalAmount}" class="order-input"
+                                    placeholder="0.00" />
+                            </div>
+
+                            <div class="order-field">
+                                <label class="order-label" for="quantity">Quantity Ordered</label>
+                                <input id="quantity" type="number" min="1" th:field="*{quantity}" class="order-input"
+                                    placeholder="Enter number of units" />
+                            </div>
+                        </div>
+
+                        <div class="order-note">
+                            <p class="order-helper"><strong>Stock sync note:</strong> the selected product will be saved as the purchase order line item, so payment can update inventory correctly.</p>
+                        </div>
+
+                        <div class="order-actions">
+                            <button type="submit" class="btn btn-primary">Generate Purchase Order</button>
+                            <a th:href="@{/admin/orders}" class="btn btn-neutral">Discard Draft</a>
+                        </div>
+                    </form>
                 </div>
-            </form>
+            </div>
         </div>
     </div>
 </body>

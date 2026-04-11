@@ -4,9 +4,18 @@
     <div id="products_content">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
             <p style="color: var(--text-secondary);">Manage your product inventory and stock levels.</p>
-            <a th:href="@{/products/add}" class="btn btn-primary">
-                <span>+</span> Add New Product
-            </a>
+            <div style="display:flex; gap:0.75rem; align-items:center;">
+                <a th:href="@{/products/add}" class="btn btn-primary">
+                    Add New Product
+                </a>
+                <a th:href="@{/products/report/export/pdf}" class="btn btn-primary">
+                    Inventory Report
+                </a>
+            </div>
+        </div>
+
+        <div class="card stat-card card-safe" style="margin-bottom: 2rem;">
+            <p class="stat-value" th:text="|Total Items = ${#lists.size(products)}|">Total Items = 0</p>
         </div>
 
         <div class="table-container">
@@ -26,13 +35,11 @@
                     <tr th:each="product : ${products}">
                         <td>
                             <div style="font-weight: 600;" th:text="${product.name}">Product Name</div>
-                            <div style="font-size: 0.75rem; color: var(--text-muted);" th:text="${product.sku}">SKU-001
-                            </div>
                         </td>
                         <td th:text="${product.category != null ? product.category.name : 'Uncategorized'}">Category
                         </td>
                         <td th:text="${product.supplier != null ? product.supplier.name : 'No Supplier'}">Supplier</td>
-                        <td th:text="${'$' + product.unitPrice}">$0.00</td>
+                        <td th:text="${'₹' + product.unitPrice}">₹0.00</td>
                         <td>
                             <div th:if="${product.inventory != null}">
                                 <div style="font-weight: 700;" th:text="${product.inventory.currentStock}">0</div>

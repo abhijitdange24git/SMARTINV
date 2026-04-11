@@ -1,12 +1,44 @@
-<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::#orders_content})}">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+    th:replace="~{layout :: layout(~{::#orders_content})}">
 
 <body>
     <div id="orders_content">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem; gap: 1rem; flex-wrap: wrap;">
             <p style="color: var(--text-secondary);">Track and manage all purchase orders and procurement workflows.</p>
-            <a th:href="@{/admin/orders/add}" class="btn btn-primary">
-                <span>📑</span> Create New PO
-            </a>
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: flex-end;">
+                <details sec:authorize="hasAnyRole('ADMIN', 'MANAGER')"
+                    style="display: flex; flex-direction: column; align-items: flex-end;">
+                    <summary class="btn btn-primary"
+                        style="min-height: 46px; list-style: none; cursor: pointer; display: inline-flex; align-items: center;">
+                        Download Purchase Report
+                    </summary>
+                    <form th:action="@{/admin/orders/report/export}" method="get"
+                        style="display: flex; gap: 0.75rem; align-items: end; flex-wrap: wrap; justify-content: flex-end; margin-top: 0.75rem;">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="purchaseReportStartDate">Report Start Date</label>
+                            <input type="date" id="purchaseReportStartDate" name="startDate" class="form-control"
+                                th:value="${selectedStartDate}" th:attr="max=${maxOrderDate}"
+                                style="min-width: 180px; padding: 0.75rem; border-radius: var(--radius); border: 1px solid var(--border);">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="purchaseReportEndDate">Report End Date</label>
+                            <input type="date" id="purchaseReportEndDate" name="endDate" class="form-control"
+                                th:value="${selectedEndDate}" th:attr="max=${maxOrderDate}"
+                                style="min-width: 180px; padding: 0.75rem; border-radius: var(--radius); border: 1px solid var(--border);">
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="min-height: 46px;">
+                            Download Filtered Report
+                        </button>
+                        <a th:href="@{/admin/orders/report/export}" class="btn"
+                            style="min-height: 46px; display: inline-flex; align-items: center; text-decoration: none; background: #e2e8f0; color: var(--text-primary);">
+                            Download All
+                        </a>
+                    </form>
+                </details>
+                <a th:href="@{/admin/orders/add}" class="btn btn-primary">
+                    Create New PO
+                </a>
+            </div>
         </div>
 
         <div class="table-container">
@@ -30,12 +62,12 @@
                         <td th:text="${order.supplier != null ? order.supplier.name : 'Unknown Supplier'}">Supplier</td>
                         <td>
                             <span th:if="${order.status != null}" class="badge"
-                                th:classappend="${order.status.name() == 'PENDING' ? 'badge-warning' : (order.status.name() == 'RECEIVED' ? 'badge-normal' : 'badge-overstock')}"
+                                th:classappend="${order.status.name() == 'PAID' ? 'badge-paid' : (order.status.name() == 'PENDING' ? 'badge-warning' : (order.status.name() == 'RECEIVED' ? 'badge-normal' : 'badge-overstock'))}"
                                 th:text="${order.status}">PENDING</span>
                             <span th:if="${order.status == null}" class="badge badge-normal">UNKNOWN</span>
                         </td>
                         <td style="font-weight: 600;"
-                            th:text="${order.totalAmount != null ? '$' + order.totalAmount : '$0.00'}">$0.00</td>
+                            th:text="${order.totalAmount != null ? '₹' + order.totalAmount : '₹0.00'}">₹0.00</td>
                         <td
                             th:text="${order.orderDate != null ? #temporals.format(order.orderDate, 'MMM dd, yyyy') : 'N/A'}">
                             Date</td>
@@ -43,17 +75,113 @@
                             th:text="${order.expectedDeliveryDate != null ? #temporals.format(order.expectedDeliveryDate, 'MMM dd, yyyy') : 'N/A'}">
                             Date</td>
                         <td>
-                            <div style="display: flex; gap: 0.5rem;">
-                                <button class="btn"
-                                    style="background: #f1f5f9; padding: 0.4rem 0.8rem;">Details</button>
-                                <button th:if="${order.status.name() == 'PENDING'}" class="btn btn-primary"
-                                    style="padding: 0.4rem 0.8rem;">Approve</button>
+                            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                                <a th:href="@{/admin/orders/{id}(id=${order.id})}" class="btn"
+                                    style="background: #f1f5f9; padding: 0.4rem 0.8rem; text-decoration: none; color: inherit;">Details</a>
+                                <form th:if="${order.status != null and order.status.name() == 'PENDING'}"
+                                    th:action="@{/admin/orders/approve/{id}(id=${order.id})}" method="post" style="margin: 0;">
+                                    <button type="submit" class="btn btn-primary" style="padding: 0.4rem 0.8rem;">Approve</button>
+                                </form>
+                                <button type="button"
+                                    th:if="${order.status != null and order.status.name() == 'PAID'}"
+                                    class="btn invoice-download-btn"
+                                    th:attr="data-order-id=${order.id},data-default-label='Download Invoice'"
+                                    style="background: #dcfce7; color: #166534; padding: 0.4rem 0.8rem; border: none; cursor: pointer; border-radius: 10px;">
+                                    Download Invoice
+                                </button>
+                                <button type="button"
+                                    th:if="${order.status == null or order.status.name() != 'PAID'}"
+                                    class="btn"
+                                    title="Invoice available after payment"
+                                    disabled
+                                    style="background: #e2e8f0; color: #64748b; padding: 0.4rem 0.8rem; border: none; cursor: not-allowed; border-radius: 10px; box-shadow: none;">
+                                    Download Invoice
+                                </button>
+                                <form sec:authorize="hasRole('ADMIN')" th:action="@{/admin/orders/delete/{id}(id=${order.id})}" method="post" style="margin: 0;">
+                                    <button type="submit" class="btn" style="background: #fee2e2; color: #dc2626; padding: 0.4rem 0.8rem; border: none; cursor: pointer; border-radius: 4px;"
+                                        th:attr="onclick=|return confirm('Are you sure you want to delete purchase order #PO-${order.id} from history? This action cannot be undone.');|">Delete</button>
+                                </form>
                             </div>
                         </td>
                     </tr>
                 </tbody>
             </table>
         </div>
+
+        <style>
+            .badge-paid {
+                background: #dcfce7 !important;
+                color: #15803d !important;
+            }
+        </style>
+
+        <div id="invoiceLoadingOverlay"
+            style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.36); z-index: 9999; align-items: center; justify-content: center;">
+            <div style="background: white; border-radius: 18px; padding: 1.5rem 2rem; min-width: 280px; text-align: center; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);">
+                <div style="font-size: 1.05rem; font-weight: 800; color: var(--text-primary);">Generating invoice...</div>
+                <div style="margin-top: 0.5rem; color: var(--text-muted); font-size: 0.9rem;">Your PDF download will begin shortly.</div>
+            </div>
+        </div>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const overlay = document.getElementById('invoiceLoadingOverlay');
+
+                document.querySelectorAll('.invoice-download-btn').forEach(function (button) {
+                    button.addEventListener('click', async function () {
+                        const orderId = button.dataset.orderId;
+                        const defaultLabel = button.dataset.defaultLabel || 'Download Invoice';
+
+                        button.disabled = true;
+                        button.textContent = 'Generating...';
+                        if (overlay) {
+                            overlay.style.display = 'flex';
+                        }
+
+                        try {
+                            const response = await fetch('/api/orders/' + orderId + '/invoice', {
+                                method: 'GET',
+                                headers: {
+                                    'Accept': 'application/pdf'
+                                }
+                            });
+
+                            if (!response.ok) {
+                                const responseText = await response.text();
+                                let message = 'Unable to generate invoice.';
+                                if (responseText) {
+                                    try {
+                                        const parsed = JSON.parse(responseText);
+                                        message = parsed.message || parsed.error || message;
+                                    } catch (parseError) {
+                                        message = responseText;
+                                    }
+                                }
+                                throw new Error(message);
+                            }
+
+                            const blob = await response.blob();
+                            const fileUrl = window.URL.createObjectURL(blob);
+                            const link = document.createElement('a');
+                            link.href = fileUrl;
+                            link.download = 'Invoice_PO-' + orderId + '.pdf';
+                            document.body.appendChild(link);
+                            link.click();
+                            link.remove();
+                            window.URL.revokeObjectURL(fileUrl);
+                        } catch (error) {
+                            alert('Invoice download failed: ' + error.message);
+                        } finally {
+                            button.disabled = false;
+                            button.textContent = defaultLabel;
+                            if (overlay) {
+                                overlay.style.display = 'none';
+                            }
+                        }
+                    });
+                });
+            });
+        </script>
     </div>
 </body>
 

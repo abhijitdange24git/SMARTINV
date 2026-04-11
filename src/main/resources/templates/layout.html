@@ -5,7 +5,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SmartInv Enterprise | Inventory Intelligence</title>
+    <title>SmartInv</title>
+    <link rel="icon" type="image/png" th:href="@{/images/smartinv-logo.png}">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <!-- Chart.js for enterprise analytics -->
@@ -15,12 +16,12 @@
 <body>
     <aside class="sidebar">
         <div class="sidebar-brand">
-            <div class="dot"></div>
-            SmartInv <span>Pro</span>
+            <img th:src="@{/images/smartinv-logo.png}" src="/images/smartinv-logo.png" alt="SmartInv logo">
+            <span>SmartInv</span>
         </div>
 
         <nav class="nav-group">
-            <a th:href="@{/dashboard}" class="nav-link">
+            <a th:href="@{/dashboard}" class="nav-link" sec:authorize="hasAnyRole('ADMIN', 'MANAGER')">
                 <span class="icon">📊</span> Dashboard
             </a>
             <a th:href="@{/products}" class="nav-link" sec:authorize="hasAnyRole('ADMIN', 'MANAGER')">
@@ -29,11 +30,17 @@
             <a th:href="@{/suppliers}" class="nav-link" sec:authorize="hasAnyRole('ADMIN', 'MANAGER')">
                 <span class="icon">🤝</span> Suppliers
             </a>
-            <a th:href="@{/sales}" class="nav-link">
-                <span class="icon">💰</span> Sales Tracking
+            <a th:href="@{/sales}" class="nav-link" sec:authorize="hasAnyRole('ADMIN', 'MANAGER', 'STAFF')">
+                <span class="icon">💰</span> Sales
             </a>
-            <a th:href="@{/admin/orders}" class="nav-link" sec:authorize="hasRole('ADMIN')">
-                <span class="icon">📑</span> Procurement
+            <a th:href="@{/admin/orders}" class="nav-link" sec:authorize="hasAnyRole('ADMIN', 'MANAGER')">
+                <span class="icon">📑</span> Purchases
+            </a>
+            <a th:href="@{/users}" class="nav-link" sec:authorize="hasRole('ADMIN')">
+                <span class="icon">👥</span> Admin Workspace
+            </a>
+            <a th:href="@{/supplier/orders}" class="nav-link" sec:authorize="hasRole('SUPPLIER')">
+                <span class="icon">🚚</span> Supplier Orders
             </a>
         </nav>
 
@@ -47,6 +54,8 @@
     <main class="main-content">
         <header class="header">
             <div>
+                <p th:if="${displayBusinessName != null}" style="color: var(--primary); font-size: 1.5rem; font-weight: 700; margin-bottom: 0.85rem;"
+                    th:text="${displayBusinessName}">Smart Retail Store</p>
                 <h1 th:text="${pageTitle}">Overview</h1>
                 <p style="color: var(--text-muted); font-size: 0.875rem;"
                     th:text="${#temporals.format(#temporals.createNow(), 'EEEE, MMMM dd, yyyy')}"></p>
@@ -54,6 +63,7 @@
             <div class="user-profile" style="display: flex; align-items: center; gap: 1rem;">
                 <div style="text-align: right;">
                     <p style="font-weight: 700; font-size: 0.875rem;" sec:authentication="name">Username</p>
+                    <p style="font-size: 0.75rem; color: var(--text-muted);" sec:authentication="principal.authorities">ROLE</p>
                     <a th:href="@{/logout}"
                         style="font-size: 0.75rem; color: var(--primary); text-decoration: none; font-weight: 600;">Sign
                         Out</a>
@@ -76,3 +86,4 @@
 </body>
 
 </html>
+

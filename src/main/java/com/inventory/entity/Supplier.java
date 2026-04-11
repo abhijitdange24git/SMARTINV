@@ -1,13 +1,9 @@
 package com.inventory.entity;
 
 import jakarta.persistence.*;
-import lombok.*;
 
 @Entity
 @Table(name = "suppliers")
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
 public class Supplier {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -19,10 +15,23 @@ public class Supplier {
     private String phone;
     private String address;
 
-    @Builder.Default
     @ManyToOne
     @JoinColumn(name = "category_id")
     private Category category = new Category();
+
+    public Supplier() {
+    }
+
+    public Supplier(Long id, String name, String contactPerson, String email, String phone, String address,
+            Category category) {
+        this.id = id;
+        this.name = name;
+        this.contactPerson = contactPerson;
+        this.email = email;
+        this.phone = phone;
+        this.address = address;
+        this.category = category;
+    }
 
     public Long getId() {
         return id;

@@ -1,15 +1,11 @@
 package com.inventory.entity;
 
 import jakarta.persistence.*;
-import lombok.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "products")
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
 public class Product {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -18,35 +14,49 @@ public class Product {
     private String name;
     private String description;
 
-    @Builder.Default
     @ManyToOne
     @JoinColumn(name = "category_id")
     private Category category = new Category();
 
-    @Builder.Default
     @ManyToOne
     @JoinColumn(name = "supplier_id")
     private Supplier supplier = new Supplier();
 
     private BigDecimal unitPrice;
 
-    @Builder.Default
     private int reorderThreshold = 10;
 
-    @Builder.Default
     private int minStockLevel = 5;
 
-    @Builder.Default
     private int maxStockLevel = 100;
 
-    @Builder.Default
     private int leadTimeDays = 3;
 
-    @Builder.Default
     private LocalDateTime createdAt = LocalDateTime.now();
 
     @OneToOne(mappedBy = "product", cascade = CascadeType.ALL)
     private Inventory inventory;
+
+    public Product() {
+    }
+
+    public Product(Long id, String sku, String name, String description, Category category, Supplier supplier,
+            BigDecimal unitPrice, int reorderThreshold, int minStockLevel, int maxStockLevel, int leadTimeDays,
+            LocalDateTime createdAt, Inventory inventory) {
+        this.id = id;
+        this.sku = sku;
+        this.name = name;
+        this.description = description;
+        this.category = category;
+        this.supplier = supplier;
+        this.unitPrice = unitPrice;
+        this.reorderThreshold = reorderThreshold;
+        this.minStockLevel = minStockLevel;
+        this.maxStockLevel = maxStockLevel;
+        this.leadTimeDays = leadTimeDays;
+        this.createdAt = createdAt;
+        this.inventory = inventory;
+    }
 
     public Long getId() {
         return id;

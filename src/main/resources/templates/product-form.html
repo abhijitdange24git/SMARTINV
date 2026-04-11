@@ -2,66 +2,280 @@
 
 <body>
     <div id="product_form_content">
-        <div class="card" style="max-width: 800px; margin: 0 auto;">
-            <form th:action="@{/products/save}" th:object="${product}" method="post">
-                <input type="hidden" th:field="*{id}" />
+        <style>
+            .product-form-shell {
+                width: 100%;
+            }
 
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
-                    <div class="form-group">
-                        <label>Product Name</label>
-                        <input type="text" th:field="*{name}" class="form-control"
-                            placeholder="e.g. Enterprise Processor X1" required />
-                    </div>
-                    <div class="form-group">
-                        <label>SKU (Stock Keeping Unit)</label>
-                        <input type="text" th:field="*{sku}" class="form-control" placeholder="PRD-XXXX" required />
-                    </div>
-                </div>
+            .product-form-card {
+                position: relative;
+                overflow: hidden;
+                width: min(100%, 1280px);
+            }
 
-                <div class="form-group" style="margin-top: 1.5rem;">
-                    <label>Description</label>
-                    <textarea th:field="*{description}" class="form-control" rows="3"
-                        placeholder="Detailed product specifications..."></textarea>
-                </div>
+            .product-form-card::before {
+                content: "";
+                position: absolute;
+                inset: 0 0 auto 0;
+                height: 5px;
+                background: linear-gradient(90deg, #6366f1, #3b82f6, #14b8a6);
+            }
 
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.5rem;">
-                    <div class="form-group">
-                        <label>Category</label>
-                        <select th:field="*{category.id}" class="form-control">
-                            <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"></option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Primary Supplier</label>
-                        <select th:field="*{supplier.id}" class="form-control">
-                            <option th:each="sup : ${suppliers}" th:value="${sup.id}" th:text="${sup.name}"></option>
-                        </select>
-                    </div>
-                </div>
+            .product-form-layout {
+                display: grid;
+                gap: 1.75rem;
+            }
 
-                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-top: 1.5rem;">
-                    <div class="form-group">
-                        <label>Unit Price ($)</label>
-                        <input type="number" step="0.01" th:field="*{unitPrice}" class="form-control" required />
-                    </div>
-                    <div class="form-group">
-                        <label>Reorder Threshold</label>
-                        <input type="number" th:field="*{reorderThreshold}" class="form-control" required />
-                    </div>
-                    <div class="form-group">
-                        <label>Lead Time (Days)</label>
-                        <input type="number" th:field="*{leadTimeDays}" class="form-control" required />
-                    </div>
-                </div>
+            .product-form-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                gap: 1rem;
+            }
 
-                <div
-                    style="display: flex; gap: 1rem; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border);">
-                    <button type="submit" class="btn btn-primary" style="flex: 1; justify-content: center;">Save Product
-                        Configuration</button>
-                    <a th:href="@{/products}" class="btn"
-                        style="background: #f1f5f9; color: var(--text-primary); text-decoration: none; display: flex; align-items: center; justify-content: center;">Cancel</a>
+            .product-form-title {
+                margin: 0 0 0.35rem;
+                font-size: 1.35rem;
+                font-weight: 800;
+                letter-spacing: -0.03em;
+                color: #0f172a;
+            }
+
+            .product-form-copy {
+                max-width: 42rem;
+                color: var(--text-secondary);
+                line-height: 1.6;
+            }
+
+            .product-form-pill {
+                display: inline-flex;
+                align-items: center;
+                padding: 0.45rem 0.85rem;
+                border-radius: 999px;
+                background: #eff6ff;
+                color: #1d4ed8;
+                font-size: 0.78rem;
+                font-weight: 800;
+                text-transform: uppercase;
+                letter-spacing: 0.08em;
+                white-space: nowrap;
+            }
+
+            .product-form {
+                display: grid;
+                gap: 1.5rem;
+            }
+
+            .product-form-grid {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 1.25rem;
+            }
+
+            .product-metrics-grid {
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 1rem;
+            }
+
+            .product-field {
+                display: grid;
+                gap: 0.55rem;
+            }
+
+            .product-field.full-width {
+                grid-column: 1 / -1;
+            }
+
+            .product-label {
+                font-size: 0.78rem;
+                font-weight: 800;
+                text-transform: uppercase;
+                letter-spacing: 0.08em;
+                color: var(--text-secondary);
+            }
+
+            .product-helper {
+                font-size: 0.82rem;
+                color: var(--text-muted);
+                line-height: 1.5;
+            }
+
+            .product-input,
+            .product-select,
+            .product-textarea {
+                width: 100%;
+                min-height: 3.2rem;
+                padding: 0.9rem 1rem;
+                border-radius: 0.95rem;
+                border: 1px solid #cbd5e1;
+                background: linear-gradient(180deg, #ffffff, #f8fafc);
+                color: var(--text-primary);
+                font-size: 0.95rem;
+                transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+                appearance: none;
+            }
+
+            .product-textarea {
+                min-height: 7rem;
+                resize: vertical;
+            }
+
+            .product-input:focus,
+            .product-select:focus,
+            .product-textarea:focus {
+                outline: none;
+                border-color: #6366f1;
+                background: #ffffff;
+                box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.14);
+            }
+
+            .product-note {
+                padding: 1.35rem 1.5rem;
+                border-radius: 1rem;
+                border: 1px dashed #cbd5e1;
+                background: linear-gradient(180deg, #f8fafc, #ffffff);
+            }
+
+            .product-note strong {
+                color: #0f172a;
+            }
+
+            .product-actions {
+                display: flex;
+                gap: 1rem;
+                padding-top: 1.5rem;
+                border-top: 1px solid var(--border);
+            }
+
+            .product-actions .btn {
+                min-height: 3.25rem;
+                justify-content: center;
+            }
+
+            .product-actions .btn-primary {
+                flex: 1;
+                font-size: 0.95rem;
+                font-weight: 700;
+            }
+
+            .btn-neutral {
+                background: #f1f5f9;
+                color: var(--text-primary);
+                text-decoration: none;
+                box-shadow: none;
+            }
+
+            .btn-neutral:hover {
+                background: #e2e8f0;
+                transform: translateY(-1px);
+            }
+
+            @media (max-width: 900px) {
+                .product-metrics-grid {
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                }
+            }
+
+            @media (max-width: 760px) {
+                .product-form-header {
+                    flex-direction: column;
+                    align-items: flex-start;
+                }
+
+                .product-form-grid,
+                .product-metrics-grid {
+                    grid-template-columns: 1fr;
+                }
+
+                .product-actions {
+                    flex-direction: column;
+                }
+
+                .product-actions .btn,
+                .product-actions a {
+                    width: 100%;
+                }
+            }
+        </style>
+
+        <div class="product-form-shell">
+            <div class="card product-form-card">
+                <div class="product-form-layout">
+                    <div class="product-form-header">
+                        <div>
+                            <h2 class="product-form-title">Product Configuration</h2>
+                            <p class="product-form-copy">Create or update inventory items with cleaner product metadata, supplier assignment, pricing, and stock controls.</p>
+                        </div>
+                        <span class="product-form-pill">Inventory Setup</span>
+                    </div>
+
+                    <form th:action="@{/products/save}" th:object="${product}" method="post" class="product-form">
+                        <input type="hidden" th:field="*{id}" />
+                        <input type="hidden" th:field="*{inventory.id}" />
+
+                        <div class="product-form-grid">
+                            <div class="product-field full-width">
+                                <label class="product-label" for="productName">Product Name</label>
+                                <input id="productName" type="text" th:field="*{name}" class="product-input"
+                                    placeholder="e.g. Enterprise Processor X1" required />
+                            </div>
+
+                            <div class="product-field full-width">
+                                <label class="product-label" for="productDescription">Description</label>
+                                <textarea id="productDescription" th:field="*{description}" class="product-textarea"
+                                    placeholder="Detailed product specifications..."></textarea>
+                                <p class="product-helper">Capture the key specifications or inventory notes teams need during restocking and sales.</p>
+                            </div>
+
+                            <div class="product-field">
+                                <label class="product-label" for="productCategory">Category</label>
+                                <select id="productCategory" th:field="*{category.id}" class="product-select">
+                                    <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"></option>
+                                </select>
+                            </div>
+
+                            <div class="product-field">
+                                <label class="product-label" for="productSupplier">Primary Supplier</label>
+                                <select id="productSupplier" th:field="*{supplier.id}" class="product-select">
+                                    <option th:each="sup : ${suppliers}" th:value="${sup.id}" th:text="${sup.name}"></option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="product-metrics-grid">
+                            <div class="product-field">
+                                <label class="product-label" for="currentStock">Current Stock</label>
+                                <input id="currentStock" type="number" th:field="*{inventory.currentStock}" class="product-input" required />
+                            </div>
+
+                            <div class="product-field">
+                                <label class="product-label" for="unitPrice">Unit Price (Rs.)</label>
+                                <input id="unitPrice" type="number" step="0.01" th:field="*{unitPrice}" class="product-input" required />
+                            </div>
+
+                            <div class="product-field">
+                                <label class="product-label" for="reorderThreshold">Reorder Threshold</label>
+                                <input id="reorderThreshold" type="number" th:field="*{reorderThreshold}" class="product-input" required />
+                            </div>
+
+                            <div class="product-field">
+                                <label class="product-label" for="leadTimeDays">Lead Time (Days)</label>
+                                <input id="leadTimeDays" type="number" th:field="*{leadTimeDays}" class="product-input" required />
+                            </div>
+                        </div>
+
+                        <div class="product-note">
+                            <p class="product-helper"><strong>Inventory note:</strong> reorder threshold and lead time work together to support smarter replenishment decisions in the dashboard and procurement flow.</p>
+                        </div>
+
+                        <div class="product-actions">
+                            <button type="submit" class="btn btn-primary">Save Product Configuration</button>
+                            <a th:href="@{/products}" class="btn btn-neutral">Cancel</a>
+                        </div>
+                    </form>
                 </div>
-            </form>
+            </div>
         </div>
     </div>
 </body>

@@ -1,5 +1,6 @@
 package com.inventory.dto;
 
+import com.inventory.entity.Role;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -19,6 +20,12 @@ public class UserDTO {
 
     @NotBlank(message = "Full name is required")
     private String fullName;
+
+    private Role role = Role.STAFF;
+
+    private boolean enabled = true;
+
+    private Long supplierId;
 
     public UserDTO() {
     }
@@ -53,5 +60,29 @@ public class UserDTO {
 
     public void setFullName(String fullName) {
         this.fullName = fullName;
+    }
+
+    public Role getRole() {
+        return role;
+    }
+
+    public void setRole(Role role) {
+        this.role = role;
+    }
+
+    public boolean isEnabled() {
+        return enabled;
+    }
+
+    public void setEnabled(boolean enabled) {
+        this.enabled = enabled;
+    }
+
+    public Long getSupplierId() {
+        return supplierId;
+    }
+
+    public void setSupplierId(Long supplierId) {
+        this.supplierId = supplierId;
     }
 }

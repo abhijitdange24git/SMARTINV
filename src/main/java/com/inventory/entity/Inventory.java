@@ -1,14 +1,10 @@
 package com.inventory.entity;
 
 import jakarta.persistence.*;
-import lombok.*;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "inventory")
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
 public class Inventory {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -20,8 +16,17 @@ public class Inventory {
 
     private int currentStock;
 
-    @Builder.Default
     private LocalDateTime lastUpdated = LocalDateTime.now();
+
+    public Inventory() {
+    }
+
+    public Inventory(Long id, Product product, int currentStock, LocalDateTime lastUpdated) {
+        this.id = id;
+        this.product = product;
+        this.currentStock = currentStock;
+        this.lastUpdated = lastUpdated;
+    }
 
     public Long getId() {
         return id;

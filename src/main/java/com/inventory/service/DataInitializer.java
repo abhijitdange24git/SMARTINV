@@ -2,7 +2,6 @@ package com.inventory.service;
 
 import com.inventory.entity.Role;
 import com.inventory.entity.User;
-import com.inventory.repository.RoleRepository;
 import com.inventory.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
@@ -17,46 +16,44 @@ public class DataInitializer implements CommandLineRunner {
     private UserRepository userRepository;
 
     @Autowired
-    private RoleRepository roleRepository;
-
-    @Autowired
     private PasswordEncoder passwordEncoder;
 
     @Override
     @Transactional
     public void run(String... args) throws Exception {
-        System.out.println("STARTING DATA SYNC...");
+        userRepository.findAll().stream()
+                .filter(user -> user.getRole() == null)
+                .forEach(user -> user.setRole(Role.STAFF));
 
-        // 1. Ensure Roles exist with known state
-        Role adminRole = roleRepository.findByName("ADMIN").orElseGet(() -> {
-            Role r = new Role();
-            r.setName("ADMIN");
-            return roleRepository.save(r);
-        });
-
-        if (roleRepository.findByName("STAFF").isEmpty()) {
-            Role r = new Role();
-            r.setName("STAFF");
-            roleRepository.save(r);
-        }
-
-        // 2. FORCE RECREATE ADMIN (To be 100% sure password/role matches)
-        userRepository.findByUsername("admin").ifPresent(user -> {
-            userRepository.delete(user);
-            userRepository.flush();
-            System.out.println("CLEANUP: Old admin removed.");
-        });
-
-        User admin = new User();
+        User admin = userRepository.findByUsername("admin").orElseGet(User::new);
         admin.setUsername("admin");
-        admin.setPassword(passwordEncoder.encode("admin123"));
+        admin.setPassword(passwordEncoder.encode("123"));
         admin.setEmail("admin@inventory.com");
         admin.setFullName("System Admin");
-        admin.setRole(adminRole);
+        admin.setRole(Role.ADMIN);
         admin.setEnabled(true);
-
         userRepository.save(admin);
-        System.out.println("SUCCESS: New Admin user created -> admin / admin123");
-        System.out.println("Ready on port 9090");
+
+        userRepository.findByUsername("manager").orElseGet(() -> {
+            User manager = new User();
+            manager.setUsername("manager");
+            manager.setPassword(passwordEncoder.encode("manager123"));
+            manager.setEmail("manager@inventory.com");
+            manager.setFullName("Operations Manager");
+            manager.setRole(Role.MANAGER);
+            manager.setEnabled(true);
+            return userRepository.save(manager);
+        });
+
+        userRepository.findByUsername("staff").orElseGet(() -> {
+            User staff = new User();
+            staff.setUsername("staff");
+            staff.setPassword(passwordEncoder.encode("staff123"));
+            staff.setEmail("staff@inventory.com");
+            staff.setFullName("Sales Staff");
+            staff.setRole(Role.STAFF);
+            staff.setEnabled(true);
+            return userRepository.save(staff);
+        });
     }
 }

@@ -1,15 +1,11 @@
 package com.inventory.entity;
 
 import jakarta.persistence.*;
-import lombok.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "sales")
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
 public class Sale {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -23,8 +19,28 @@ public class Sale {
     private BigDecimal unitPrice;
     private BigDecimal totalPrice;
 
-    @Builder.Default
     private LocalDateTime saleDate = LocalDateTime.now();
+
+    @Enumerated(EnumType.STRING)
+    private PaymentMethod paymentMethod = PaymentMethod.CASH;
+
+    @Enumerated(EnumType.STRING)
+    private PaymentStatus paymentStatus = PaymentStatus.COMPLETED;
+
+    public Sale() {
+    }
+
+    public Sale(Long id, Product product, int quantity, BigDecimal unitPrice, BigDecimal totalPrice,
+            LocalDateTime saleDate, PaymentMethod paymentMethod, PaymentStatus paymentStatus) {
+        this.id = id;
+        this.product = product;
+        this.quantity = quantity;
+        this.unitPrice = unitPrice;
+        this.totalPrice = totalPrice;
+        this.saleDate = saleDate;
+        this.paymentMethod = paymentMethod;
+        this.paymentStatus = paymentStatus;
+    }
 
     public Long getId() {
         return id;
@@ -72,5 +88,21 @@ public class Sale {
 
     public void setSaleDate(LocalDateTime saleDate) {
         this.saleDate = saleDate;
+    }
+
+    public PaymentMethod getPaymentMethod() {
+        return paymentMethod;
+    }
+
+    public void setPaymentMethod(PaymentMethod paymentMethod) {
+        this.paymentMethod = paymentMethod;
+    }
+
+    public PaymentStatus getPaymentStatus() {
+        return paymentStatus;
+    }
+
+    public void setPaymentStatus(PaymentStatus paymentStatus) {
+        this.paymentStatus = paymentStatus;
     }
 }

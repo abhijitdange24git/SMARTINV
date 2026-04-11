@@ -2,60 +2,240 @@
 
 <body>
     <div id="supplier_form_content">
-        <div class="card" style="max-width: 800px; margin: 0 auto;">
-            <p style="color: var(--text-muted); margin-bottom: 2rem;">Register a new vendor or update existing supplier
-                profiles.</p>
+        <style>
+            .supplier-form-shell {
+                width: 100%;
+            }
 
-            <form th:action="@{/suppliers/save}" th:object="${supplier}" method="post">
-                <input type="hidden" th:field="*{id}" />
+            .supplier-form-card {
+                position: relative;
+                overflow: hidden;
+                width: min(100%, 1260px);
+            }
 
-                <div class="form-group">
-                    <label>Legal Entity Name</label>
-                    <input type="text" th:field="*{name}" class="form-control" required
-                        placeholder="e.g. Global Logistics Corp" />
-                </div>
+            .supplier-form-card::before {
+                content: "";
+                position: absolute;
+                inset: 0 0 auto 0;
+                height: 5px;
+                background: linear-gradient(90deg, #6366f1, #14b8a6, #22c55e);
+            }
 
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.5rem;">
-                    <div class="form-group">
-                        <label>Primary Contact Person</label>
-                        <input type="text" th:field="*{contactPerson}" class="form-control" required
-                            placeholder="Full Name" />
+            .supplier-form-layout {
+                display: grid;
+                gap: 1.75rem;
+            }
+
+            .supplier-form-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .supplier-form-title {
+                margin: 0 0 0.35rem;
+                font-size: 1.35rem;
+                font-weight: 800;
+                letter-spacing: -0.03em;
+                color: #0f172a;
+            }
+
+            .supplier-form-copy {
+                max-width: 42rem;
+                color: var(--text-secondary);
+                line-height: 1.6;
+            }
+
+            .supplier-form-pill {
+                display: inline-flex;
+                align-items: center;
+                padding: 0.45rem 0.85rem;
+                border-radius: 999px;
+                background: #ecfeff;
+                color: #0f766e;
+                font-size: 0.78rem;
+                font-weight: 800;
+                text-transform: uppercase;
+                letter-spacing: 0.08em;
+                white-space: nowrap;
+            }
+
+            .supplier-form {
+                display: grid;
+                gap: 1.5rem;
+            }
+
+            .supplier-form-grid {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 1.25rem;
+            }
+
+            .supplier-field {
+                display: grid;
+                gap: 0.55rem;
+            }
+
+            .supplier-field.full-width {
+                grid-column: 1 / -1;
+            }
+
+            .supplier-label {
+                font-size: 0.78rem;
+                font-weight: 800;
+                text-transform: uppercase;
+                letter-spacing: 0.08em;
+                color: var(--text-secondary);
+            }
+
+            .supplier-helper {
+                font-size: 0.82rem;
+                color: var(--text-muted);
+                line-height: 1.5;
+            }
+
+            .supplier-input,
+            .supplier-select,
+            .supplier-textarea {
+                width: 100%;
+                min-height: 3.2rem;
+                padding: 0.9rem 1rem;
+                border-radius: 0.95rem;
+                border: 1px solid #cbd5e1;
+                background: linear-gradient(180deg, #ffffff, #f8fafc);
+                color: var(--text-primary);
+                font-size: 0.95rem;
+                transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+                appearance: none;
+            }
+
+            .supplier-textarea {
+                min-height: 7rem;
+                resize: vertical;
+            }
+
+            .supplier-input:focus,
+            .supplier-select:focus,
+            .supplier-textarea:focus {
+                outline: none;
+                border-color: #6366f1;
+                background: #ffffff;
+                box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.14);
+            }
+
+            .supplier-actions {
+                display: flex;
+                gap: 1rem;
+                padding-top: 1.5rem;
+                border-top: 1px solid var(--border);
+            }
+
+            .supplier-actions .btn {
+                min-height: 3.25rem;
+                justify-content: center;
+            }
+
+            .supplier-actions .btn-primary {
+                flex: 1;
+                font-size: 0.95rem;
+                font-weight: 700;
+            }
+
+            .btn-neutral {
+                background: #f1f5f9;
+                color: var(--text-primary);
+                text-decoration: none;
+                box-shadow: none;
+            }
+
+            .btn-neutral:hover {
+                background: #e2e8f0;
+                transform: translateY(-1px);
+            }
+
+            @media (max-width: 760px) {
+                .supplier-form-header {
+                    flex-direction: column;
+                    align-items: flex-start;
+                }
+
+                .supplier-form-grid {
+                    grid-template-columns: 1fr;
+                }
+
+                .supplier-actions {
+                    flex-direction: column;
+                }
+
+                .supplier-actions .btn,
+                .supplier-actions a {
+                    width: 100%;
+                }
+            }
+        </style>
+
+        <div class="supplier-form-shell">
+            <div class="card supplier-form-card">
+                <div class="supplier-form-layout">
+                    <div class="supplier-form-header">
+                        <div>
+                            <h2 class="supplier-form-title">Supplier Profile</h2>
+                            <p class="supplier-form-copy">Register a new vendor or update existing supplier profiles with cleaner contact, category, and location details.</p>
+                        </div>
+                        <span class="supplier-form-pill">Vendor Registry</span>
                     </div>
-                    <div class="form-group">
-                        <label>Business Email Address</label>
-                        <input type="email" th:field="*{email}" class="form-control" required
-                            placeholder="procurement@vendor.com" />
-                    </div>
-                </div>
 
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.5rem;">
-                    <div class="form-group">
-                        <label>Phone Number</label>
-                        <input type="text" th:field="*{phone}" class="form-control" required
-                            placeholder="+1 (555) 000-0000" />
-                    </div>
-                    <div class="form-group">
-                        <label>Service Category</label>
-                        <select th:field="*{category.id}" class="form-control">
-                            <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"></option>
-                        </select>
-                    </div>
-                </div>
+                    <form th:action="@{/suppliers/save}" th:object="${supplier}" method="post" class="supplier-form">
+                        <input type="hidden" th:field="*{id}" />
 
-                <div class="form-group" style="margin-top: 1.5rem;">
-                    <label>Registered Business Address</label>
-                    <textarea th:field="*{address}" class="form-control" rows="3"
-                        placeholder="Street, City, State, ZIP"></textarea>
-                </div>
+                        <div class="supplier-form-grid">
+                            <div class="supplier-field full-width">
+                                <label class="supplier-label" for="supplierName">Legal Entity Name</label>
+                                <input id="supplierName" type="text" th:field="*{name}" class="supplier-input" required
+                                    placeholder="e.g. Global Logistics Corp" />
+                            </div>
 
-                <div
-                    style="display: flex; gap: 1rem; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border);">
-                    <button type="submit" class="btn btn-primary" style="flex: 1; justify-content: center;">Save
-                        Supplier Profile</button>
-                    <a th:href="@{/suppliers}" class="btn"
-                        style="background: #f1f5f9; color: var(--text-primary); text-decoration: none; display: flex; align-items: center; justify-content: center;">Cancel</a>
+                            <div class="supplier-field">
+                                <label class="supplier-label" for="contactPerson">Primary Contact Person</label>
+                                <input id="contactPerson" type="text" th:field="*{contactPerson}" class="supplier-input" required
+                                    placeholder="Full name" />
+                            </div>
+
+                            <div class="supplier-field">
+                                <label class="supplier-label" for="supplierEmail">Business Email Address</label>
+                                <input id="supplierEmail" type="email" th:field="*{email}" class="supplier-input" required
+                                    placeholder="procurement@vendor.com" />
+                            </div>
+
+                            <div class="supplier-field">
+                                <label class="supplier-label" for="supplierPhone">Phone Number</label>
+                                <input id="supplierPhone" type="text" th:field="*{phone}" class="supplier-input" required
+                                    placeholder="+1 (555) 000-0000" />
+                            </div>
+
+                            <div class="supplier-field">
+                                <label class="supplier-label" for="supplierCategory">Service Category</label>
+                                <select id="supplierCategory" th:field="*{category.id}" class="supplier-select">
+                                    <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"></option>
+                                </select>
+                            </div>
+
+                            <div class="supplier-field full-width">
+                                <label class="supplier-label" for="supplierAddress">Registered Business Address</label>
+                                <textarea id="supplierAddress" th:field="*{address}" class="supplier-textarea"
+                                    placeholder="Street, city, state, ZIP"></textarea>
+                                <p class="supplier-helper">Use the supplier's official billing or operational address for procurement records.</p>
+                            </div>
+                        </div>
+
+                        <div class="supplier-actions">
+                            <button type="submit" class="btn btn-primary">Save Supplier Profile</button>
+                            <a th:href="@{/suppliers}" class="btn btn-neutral">Cancel</a>
+                        </div>
+                    </form>
                 </div>
-            </form>
+            </div>
         </div>
     </div>
 </body>

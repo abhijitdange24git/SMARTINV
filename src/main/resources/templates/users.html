@@ -1,0 +1,203 @@
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::#users_content})}">
+
+<body>
+    <div id="users_content">
+        <div th:if="${storeSettingsSuccessMessage != null}"
+            style="margin-bottom: 1rem; padding: 0.9rem 1rem; border-radius: 12px; background: #dcfce7; color: #166534; font-weight: 600;"
+            th:text="${storeSettingsSuccessMessage}">
+            Business name updated for invoices.
+        </div>
+        <div th:if="${status == 'created'}"
+            style="margin-bottom: 1rem; padding: 0.9rem 1rem; border-radius: 12px; background: #dcfce7; color: #166534; font-weight: 600;">
+            User account created successfully.
+        </div>
+        <div th:if="${status == 'updated'}"
+            style="margin-bottom: 1rem; padding: 0.9rem 1rem; border-radius: 12px; background: #dbeafe; color: #1d4ed8; font-weight: 600;">
+            User access updated successfully.
+        </div>
+        <div th:if="${status == 'password-reset'}"
+            style="margin-bottom: 1rem; padding: 0.9rem 1rem; border-radius: 12px; background: #ede9fe; color: #6d28d9; font-weight: 600;">
+            Password reset successfully.
+        </div>
+        <div th:if="${status == 'deleted'}"
+            style="margin-bottom: 1rem; padding: 0.9rem 1rem; border-radius: 12px; background: #fee2e2; color: #991b1b; font-weight: 600;">
+            User deleted successfully.
+        </div>
+        <div th:if="${status == 'create-error' or status == 'update-error' or status == 'password-error' or status == 'delete-error'}"
+            style="margin-bottom: 1rem; padding: 0.9rem 1rem; border-radius: 12px; background: #fff7ed; color: #9a3412; font-weight: 600;">
+            The admin action could not be completed. Please check the entered values and try again.
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <p style="color: var(--text-secondary);">Manage user access, account roles, and workspace permissions.</p>
+            <a th:href="@{/users/report/export/pdf}" class="btn btn-primary">User Report</a>
+        </div>
+
+        <section class="store-settings-panel">
+            <div class="store-settings-panel__topline"></div>
+            <div class="store-settings-panel__header">
+                <div>
+                    <h2 class="store-settings-panel__title">Store Settings</h2>
+                    <p class="store-settings-panel__subtitle">Set the business name shown on your purchase and sales invoices.</p>
+                </div>
+            </div>
+            <form class="store-settings-form" th:action="@{/users/store-settings}" action="/users/store-settings" method="post">
+                <label class="store-settings-form__label" for="businessName">Business Name</label>
+                <div class="store-settings-form__row">
+                    <div class="store-settings-form__field">
+                        <input id="businessName" class="store-settings-form__input" type="text" name="businessName"
+                            th:value="${displayBusinessName}" value="SmartInv" required maxlength="120">
+                        <p class="store-settings-form__hint">This name will appear on generated purchase and sales invoices.</p>
+                    </div>
+                    <button type="submit" class="btn store-settings-form__button">Save Name</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="user-create-panel">
+            <div class="user-create-panel__topline"></div>
+            <div class="user-create-panel__header">
+                <div>
+                    <h2 class="user-create-panel__title">Create User</h2>
+                    <p class="user-create-panel__subtitle">Set up staff, manager, admin, or supplier accounts with a cleaner form flow and better linked supplier selection.</p>
+                </div>
+                <span class="user-create-panel__badge">Admin Workspace</span>
+            </div>
+            <form class="user-create-form" th:action="@{/users/save}" method="post">
+                <div class="user-create-form__grid">
+                    <div class="user-create-form__field">
+                        <label class="user-create-form__label" for="newUsername">Username</label>
+                        <input id="newUsername" class="user-create-form__input" type="text" name="username"
+                            placeholder="Enter username" required>
+                    </div>
+                    <div class="user-create-form__field">
+                        <label class="user-create-form__label" for="newFullName">Full Name</label>
+                        <input id="newFullName" class="user-create-form__input" type="text" name="fullName"
+                            placeholder="Enter full name" required>
+                    </div>
+                    <div class="user-create-form__field">
+                        <label class="user-create-form__label" for="newEmail">Email</label>
+                        <input id="newEmail" class="user-create-form__input" type="email" name="email"
+                            placeholder="name@company.com" required>
+                    </div>
+                    <div class="user-create-form__field">
+                        <label class="user-create-form__label" for="newPassword">Password</label>
+                        <input id="newPassword" class="user-create-form__input" type="password" name="password"
+                            placeholder="Create a secure password" required>
+                    </div>
+                    <div class="user-create-form__field">
+                        <label class="user-create-form__label" for="newRole">Role</label>
+                        <select id="newRole" class="user-create-form__input user-create-form__select" name="role">
+                            <option th:each="roleOption : ${roles}" th:value="${roleOption}" th:text="${roleOption}">STAFF</option>
+                        </select>
+                    </div>
+                    <div id="supplierLinkField" class="user-create-form__field">
+                        <label class="user-create-form__label" for="newSupplierId">Supplier Link</label>
+                        <select id="newSupplierId" class="user-create-form__input user-create-form__select" name="supplierId">
+                            <option value="">Assign supplier profile (optional)</option>
+                            <option th:each="supplier : ${suppliers}" th:value="${supplier.id}" th:text="${supplier.name}">Supplier</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="user-create-form__footer">
+                    <p class="user-create-form__hint">Use supplier linking only for accounts that should access supplier workflows.</p>
+                    <button type="submit" class="btn user-create-form__button">Create User</button>
+                </div>
+            </form>
+        </section>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Role & Status</th>
+                        <th>Supplier Link</th>
+                        <th>Access Controls</th>
+                        <th>Password</th>
+                        <th>Delete</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="user : ${users}">
+                        <td>
+                            <div style="font-weight: 600;" th:text="${user.fullName}">Full Name</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted);" th:text="${user.username}">username</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted);" th:text="${user.email}">email@example.com</div>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                th:classappend="${user.enabled ? ' badge-normal' : ' badge-warning'}"
+                                th:text="${user.role + (user.enabled ? ' / Active' : ' / Inactive')}">STAFF / Active</span>
+                        </td>
+                        <td th:text="${user.supplier != null ? user.supplier.name : 'No linked supplier'}">No linked supplier</td>
+                        <td>
+                            <form th:action="@{/users/role/{id}(id=${user.id})}" method="post"
+                                style="display: flex; flex-direction: column; gap: 0.5rem; min-width: 210px;">
+                                <select name="role" style="padding: 0.6rem 0.75rem; border-radius: 10px; border: 1px solid #cbd5e1;">
+                                    <option th:each="roleOption : ${roles}" th:value="${roleOption}"
+                                        th:text="${roleOption}" th:selected="${roleOption == user.role}">STAFF</option>
+                                </select>
+                                <select name="supplierId" style="padding: 0.6rem 0.75rem; border-radius: 10px; border: 1px solid #cbd5e1;">
+                                    <option value="">No supplier assignment</option>
+                                    <option th:each="supplier : ${suppliers}" th:value="${supplier.id}"
+                                        th:text="${supplier.name}"
+                                        th:selected="${user.supplier != null and supplier.id == user.supplier.id}">Supplier</option>
+                                </select>
+                                <label style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-secondary); font-size: 0.85rem;">
+                                    <input type="checkbox" name="enabled" value="true" th:checked="${user.enabled}">
+                                    Account enabled
+                                </label>
+                                <button type="submit" class="btn"
+                                    style="background: #e0f2fe; color: #0f172a; border: none; cursor: pointer;">Save Access</button>
+                            </form>
+                        </td>
+                        <td>
+                            <form th:action="@{/users/password/{id}(id=${user.id})}" method="post"
+                                style="display: flex; flex-direction: column; gap: 0.5rem; min-width: 190px;">
+                                <input type="password" name="newPassword" placeholder="New password" required
+                                    style="padding: 0.6rem 0.75rem; border-radius: 10px; border: 1px solid #cbd5e1;">
+                                <button type="submit" class="btn"
+                                    style="background: #ede9fe; color: #5b21b6; border: none; cursor: pointer;">Reset Password</button>
+                            </form>
+                        </td>
+                        <td>
+                            <form th:action="@{/users/delete/{id}(id=${user.id})}" method="post" style="margin: 0;">
+                                <button type="submit" class="btn"
+                                    style="background: #fff1f2; color: #dc2626; border: none; cursor: pointer;"
+                                    onclick="return confirm('Delete this user account?');">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <script>
+            (function () {
+                var roleSelect = document.getElementById('newRole');
+                var supplierField = document.getElementById('supplierLinkField');
+                var supplierSelect = document.getElementById('newSupplierId');
+
+                if (!roleSelect || !supplierField || !supplierSelect) {
+                    return;
+                }
+
+                function syncSupplierField() {
+                    var showSupplierLink = roleSelect.value === 'SUPPLIER';
+                    supplierField.classList.toggle('is-hidden', !showSupplierLink);
+                    supplierSelect.disabled = !showSupplierLink;
+
+                    if (!showSupplierLink) {
+                        supplierSelect.value = '';
+                    }
+                }
+
+                syncSupplierField();
+                roleSelect.addEventListener('change', syncSupplierField);
+            }());
+        </script>
+    </div>
+</body>
+
+</html>

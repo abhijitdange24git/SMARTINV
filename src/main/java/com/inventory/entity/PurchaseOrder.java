@@ -1,47 +1,64 @@
 package com.inventory.entity;
 
 import jakarta.persistence.*;
-import lombok.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
 @Table(name = "purchase_orders")
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
 public class PurchaseOrder {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Builder.Default
     @ManyToOne
     @JoinColumn(name = "supplier_id")
     private Supplier supplier = new Supplier();
 
-    @Builder.Default
     private LocalDateTime orderDate = LocalDateTime.now();
 
     @Enumerated(EnumType.STRING)
-    @Builder.Default
     private OrderStatus status = OrderStatus.PENDING;
+
+    private int quantity;
 
     private BigDecimal totalAmount;
 
-    @Builder.Default
     private LocalDateTime expectedDeliveryDate = LocalDateTime.now().plusDays(7);
+
+    private LocalDateTime actualDeliveryDate;
 
     private String approvedBy;
     private String trackingNumber;
+    private boolean inventoryUpdated = false;
 
-    @Builder.Default
     private LocalDateTime createdAt = LocalDateTime.now();
 
-    @Builder.Default
     @OneToMany(mappedBy = "purchaseOrder", cascade = CascadeType.ALL)
     private List<PurchaseOrderItem> items = new java.util.ArrayList<>();
+
+    public PurchaseOrder() {
+    }
+
+    public PurchaseOrder(Long id, Supplier supplier, LocalDateTime orderDate, OrderStatus status, int quantity,
+            BigDecimal totalAmount, LocalDateTime expectedDeliveryDate, LocalDateTime actualDeliveryDate,
+            String approvedBy, String trackingNumber, boolean inventoryUpdated, LocalDateTime createdAt,
+            List<PurchaseOrderItem> items) {
+        this.id = id;
+        this.supplier = supplier;
+        this.orderDate = orderDate;
+        this.status = status;
+        this.quantity = quantity;
+        this.totalAmount = totalAmount;
+        this.expectedDeliveryDate = expectedDeliveryDate;
+        this.actualDeliveryDate = actualDeliveryDate;
+        this.approvedBy = approvedBy;
+        this.trackingNumber = trackingNumber;
+        this.inventoryUpdated = inventoryUpdated;
+        this.createdAt = createdAt;
+        this.items = items;
+    }
 
     public Long getId() {
         return id;
@@ -79,6 +96,14 @@ public class PurchaseOrder {
         return totalAmount;
     }
 
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public void setQuantity(int quantity) {
+        this.quantity = quantity;
+    }
+
     public void setTotalAmount(BigDecimal totalAmount) {
         this.totalAmount = totalAmount;
     }
@@ -89,6 +114,14 @@ public class PurchaseOrder {
 
     public void setExpectedDeliveryDate(LocalDateTime expectedDeliveryDate) {
         this.expectedDeliveryDate = expectedDeliveryDate;
+    }
+
+    public LocalDateTime getActualDeliveryDate() {
+        return actualDeliveryDate;
+    }
+
+    public void setActualDeliveryDate(LocalDateTime actualDeliveryDate) {
+        this.actualDeliveryDate = actualDeliveryDate;
     }
 
     public String getApprovedBy() {
@@ -107,6 +140,14 @@ public class PurchaseOrder {
         this.trackingNumber = trackingNumber;
     }
 
+    public boolean isInventoryUpdated() {
+        return inventoryUpdated;
+    }
+
+    public void setInventoryUpdated(boolean inventoryUpdated) {
+        this.inventoryUpdated = inventoryUpdated;
+    }
+
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
@@ -121,5 +162,18 @@ public class PurchaseOrder {
 
     public void setItems(List<PurchaseOrderItem> items) {
         this.items = items;
+    }
+
+    @PrePersist
+    @PreUpdate
+    private void synchronizeDeliveryTracking() {
+        if (status == OrderStatus.DELIVERED) {
+            if (actualDeliveryDate == null) {
+                actualDeliveryDate = LocalDateTime.now();
+            }
+            return;
+        }
+
+        actualDeliveryDate = null;
     }
 }
