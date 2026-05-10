@@ -24,7 +24,7 @@
             <a th:href="@{/dashboard}" class="nav-link" sec:authorize="hasAnyRole('ADMIN', 'MANAGER')">
                 <span class="icon">📊</span> Dashboard
             </a>
-            <a th:href="@{/products}" class="nav-link" sec:authorize="hasAnyRole('ADMIN', 'MANAGER')">
+            <a th:href="@{/inventory}" class="nav-link" sec:authorize="hasAnyRole('ADMIN', 'MANAGER')">
                 <span class="icon">📦</span> Inventory
             </a>
             <a th:href="@{/suppliers}" class="nav-link" sec:authorize="hasAnyRole('ADMIN', 'MANAGER')">
@@ -33,11 +33,14 @@
             <a th:href="@{/sales}" class="nav-link" sec:authorize="hasAnyRole('ADMIN', 'MANAGER', 'STAFF')">
                 <span class="icon">💰</span> Sales
             </a>
-            <a th:href="@{/admin/orders}" class="nav-link" sec:authorize="hasAnyRole('ADMIN', 'MANAGER')">
+            <a th:href="@{/purchases}" class="nav-link" sec:authorize="hasAnyRole('ADMIN', 'MANAGER')">
                 <span class="icon">📑</span> Purchases
             </a>
-            <a th:href="@{/users}" class="nav-link" sec:authorize="hasRole('ADMIN')">
-                <span class="icon">👥</span> Admin Workspace
+            <a th:href="@{/user-managment}" class="nav-link" sec:authorize="hasRole('ADMIN')">
+                <span class="icon">👥</span> User Management
+            </a>
+            <a th:href="@{/admin-workspace}" class="nav-link" sec:authorize="hasRole('ADMIN')">
+                <span class="icon">🛡️</span> Admin Workspace
             </a>
             <a th:href="@{/supplier/orders}" class="nav-link" sec:authorize="hasRole('SUPPLIER')">
                 <span class="icon">🚚</span> Supplier Orders
@@ -69,7 +72,8 @@
                         Out</a>
                 </div>
                 <div
-                    style="width: 40px; height: 40px; border-radius: 50%; background: #e2e8f0; display: flex; align-items: center; justify-content: center; font-weight: 700;">
+                    style="width: 40px; height: 40px; border-radius: 50%; background: #e2e8f0; display: flex; align-items: center; justify-content: center; font-weight: 700;"
+                    th:text="${#strings.toLowerCase(#strings.substring(#authentication.name, 0, 1))}">
                     U
                 </div>
             </div>

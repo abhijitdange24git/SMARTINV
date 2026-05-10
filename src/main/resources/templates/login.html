@@ -9,35 +9,32 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        :root { color-scheme: dark; --bg:#060816; --bg-hero:#060816; --header-bg:rgba(6,8,22,.92); --surface:rgba(10,16,34,.74); --surface-soft:rgba(255,255,255,.05); --border:rgba(255,255,255,.12); --border-strong:rgba(96,165,250,.44); --text:#f8fafc; --text-soft:rgba(226,232,240,.82); --text-muted:rgba(148,163,184,.78); --blue:#38bdf8; --gradient:linear-gradient(135deg,#38bdf8 0%,#6366f1 52%,#a855f7 100%); --shadow:0 30px 80px rgba(2,6,23,.5); --glow:0 0 0 1px rgba(96,165,250,.18),0 24px 48px rgba(99,102,241,.22); --success-bg:rgba(52,211,153,.15); --success-border:rgba(52,211,153,.26); --success-text:#bbf7d0; --danger-bg:rgba(248,113,113,.14); --danger-border:rgba(248,113,113,.26); --danger-text:#fecaca; }
-        body[data-theme="light"] { color-scheme: light; --bg:#eff6ff; --bg-hero:#eff6ff; --header-bg:rgba(239,246,255,.96); --surface:rgba(255,255,255,.74); --surface-soft:rgba(15,23,42,.04); --border:rgba(148,163,184,.2); --border-strong:rgba(99,102,241,.32); --text:#0f172a; --text-soft:rgba(15,23,42,.78); --text-muted:rgba(51,65,85,.7); --shadow:0 24px 72px rgba(15,23,42,.12); --glow:0 0 0 1px rgba(99,102,241,.12),0 18px 40px rgba(99,102,241,.12); --success-bg:rgba(236,253,245,.92); --success-border:rgba(16,185,129,.22); --success-text:#047857; --danger-bg:rgba(254,226,226,.95); --danger-border:rgba(239,68,68,.24); --danger-text:#b91c1c; }
+        :root { color-scheme: dark; --bg:#1e293b; --bg-hero:#1e293b; --header-bg:rgba(30,41,59,.82); --surface:rgba(30,41,59,.9); --surface-soft:rgba(255,255,255,.06); --border:rgba(255,255,255,.12); --border-strong:rgba(96,165,250,.44); --text:#f8fafc; --text-soft:rgba(226,232,240,.88); --text-muted:rgba(148,163,184,.82); --blue:#38bdf8; --gradient:linear-gradient(135deg,#38bdf8 0%,#6366f1 52%,#a855f7 100%); --shadow:0 30px 80px rgba(2,6,23,.35); --glow:0 0 0 1px rgba(96,165,250,.18),0 24px 48px rgba(99,102,241,.22); --success-bg:rgba(52,211,153,.15); --success-border:rgba(52,211,153,.26); --success-text:#bbf7d0; --danger-bg:rgba(248,113,113,.14); --danger-border:rgba(248,113,113,.26); --danger-text:#fecaca; }
         * { box-sizing:border-box; }
         html, body { min-height:100%; margin:0; }
         body { font-family:'Manrope',system-ui,sans-serif; background:var(--bg); color:var(--text); overflow-x:hidden; }
         a { color:inherit; text-decoration:none; }
-        .page-shell { min-height:100vh; background:var(--bg-hero); position:relative; overflow:hidden; }
-        .site-header { position:relative; z-index:2; padding:12px 32px; background:var(--header-bg); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); }
-        .header-inner { max-width:1320px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:20px; }
-        .brand { display:inline-flex; flex-direction:column; align-items:center; gap:8px; text-align:center; }
-        .brand-mark { width:96px; height:auto; display:block; object-fit:contain; mix-blend-mode:normal; filter:drop-shadow(0 18px 32px rgba(99,102,241,.24)) saturate(1.08) contrast(1.04); flex-shrink:0; }
-        .brand-text { font-size:1rem; font-weight:800; letter-spacing:-.03em; line-height:1; background:linear-gradient(135deg,#d7e7ff 0%,#9fb8ff 38%,#b794ff 68%,#f0abfc 100%); -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:0 10px 28px rgba(99,102,241,.18); }
+        .page-shell { height:100vh; background:var(--bg-hero); position:relative; overflow:hidden; }
+        .site-header { position:relative; z-index:2; padding:8px 32px; background:#ffffff; backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); border-bottom:1px solid rgba(0,0,0,.08); }
+        .header-inner { max-width:1520px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:20px; }
+        .brand { display:inline-flex; flex-direction:row; align-items:center; gap:10px; text-align:center; }
+        .brand-mark { width:80px; height:auto; display:block; object-fit:contain; mix-blend-mode:normal; filter:drop-shadow(0 18px 32px rgba(99,102,241,.24)) saturate(1.08) contrast(1.04); flex-shrink:0; }
+        .brand-text { font-size:1.5rem; font-weight:800; letter-spacing:-.03em; line-height:1; background:linear-gradient(135deg,#1e293b 0%,#334155 38%,#6366f1 68%,#a855f7 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
         .header-actions { display:flex; align-items:center; gap:12px; }
-        .theme-toggle, .ghost-button, .secondary-button { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:40px; padding:0 14px; border-radius:999px; border:1px solid var(--border); background:var(--surface-soft); color:var(--text-soft); cursor:pointer; transition:transform .2s ease,border-color .2s ease; }
-        .theme-toggle:hover, .ghost-button:hover, .secondary-button:hover { transform:translateY(-1px); border-color:var(--border-strong); }
-        .theme-toggle svg { width:18px; height:18px; fill:currentColor; }
-        .hero { position:relative; z-index:1; max-width:1360px; margin:0 auto; min-height:calc(100vh - 115px); display:flex; align-items:center; padding:24px 32px 28px; }
-        .hero-grid { width:100%; display:grid; grid-template-columns:minmax(0,1.05fr) minmax(340px,400px); gap:24px; align-items:center; }
+        .ghost-button, .secondary-button { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:40px; padding:0 14px; border-radius:999px; border:1px solid #d1d5db; background:#f3f4f6; color:#111827; font-weight:600; cursor:pointer; transition:transform .2s ease,border-color .2s ease; }
+        .ghost-button:hover, .secondary-button:hover { transform:translateY(-1px); border-color:var(--border-strong); }
+        .hero { position:relative; z-index:1; max-width:1520px; margin:0 auto; height:calc(100vh - 75px); display:flex; align-items:center; padding:0 32px; }
+        .hero-grid { width:100%; display:grid; grid-template-columns:minmax(0,1.05fr) minmax(340px,400px); gap:24px; align-items:start; padding-top:4vh; }
         .hero-copy { padding-top:0; max-width:760px; }
-        .hero-copy h1 { margin:16px 0 14px; max-width:680px; font-size:clamp(2.5rem,4.2vw,4.5rem); line-height:.92; letter-spacing:-.06em; background:linear-gradient(135deg,#c7d2fe 0%,#a5b4fc 32%,#7dd3fc 68%,#c4b5fd 100%); -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:none; }
+        .hero-copy h1 { margin:12px 0 10px; max-width:680px; font-size:clamp(2rem,3.5vw,3.5rem); line-height:.94; letter-spacing:-.06em; background:linear-gradient(135deg,#c7d2fe 0%,#a5b4fc 32%,#7dd3fc 68%,#c4b5fd 100%); -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:none; }
         .hero-copy p { margin:0; max-width:720px; color:var(--text-soft); font-size:1rem; line-height:1.58; }
         .feature-list { list-style:none; margin:28px 0 0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(220px,1fr)); gap:14px 18px; }
         .feature-list li { display:flex; align-items:center; gap:12px; padding:14px 16px; border:1px solid rgba(255,255,255,.08); border-radius:18px; background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02)); color:var(--text-soft); font-size:1rem; line-height:1.35; box-shadow:0 18px 40px rgba(2,6,23,.16); }
         .feature-icon { display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; border-radius:12px; background:rgba(99,102,241,.18); font-size:1.1rem; flex-shrink:0; }
         .feature-text { color:var(--text); font-weight:700; letter-spacing:-.01em; }
         .secondary-button { min-height:54px; padding:0 22px; border-radius:16px; font-weight:800; font-size:.96rem; }
-        .login-panel { position:sticky; top:18px; border-radius:28px; border:1px solid var(--border); background:var(--surface); box-shadow:var(--shadow); backdrop-filter:blur(26px); -webkit-backdrop-filter:blur(26px); padding:20px; }
+        .login-panel { position:sticky; top:18px; border-radius:28px; border:1px solid var(--border); background:var(--surface); box-shadow:var(--shadow); backdrop-filter:blur(26px); -webkit-backdrop-filter:blur(26px); padding:16px; }
         .login-panel-inner { padding:6px; }
-        .mobile-actions { display:none; justify-content:flex-end; margin-bottom:14px; }
         .login-badge { display:inline-flex; align-items:center; gap:8px; padding:7px 11px; border-radius:999px; background:rgba(99,102,241,.14); color:#c7d2fe; font-size:.72rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; margin-bottom:14px; }
         .login-panel h2 { margin:0; font-size:1.68rem; letter-spacing:-.04em; }
         .login-panel p { margin:8px 0 0; color:var(--text-muted); line-height:1.55; font-size:.98rem; }
@@ -48,7 +45,7 @@
         .auth-form { display:grid; gap:12px; margin-top:18px; }
         .input-shell { position:relative; }
         .input-shell input { width:100%; height:58px; padding:22px 18px 10px 52px; border-radius:18px; border:1px solid var(--border); background:rgba(255,255,255,.035); color:var(--text); font-size:.95rem; outline:none; transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease; }
-        .input-shell input.has-toggle { padding-right:92px; }
+        .input-shell input.has-toggle { padding-right:62px; }
         .input-shell input::placeholder { color:transparent; }
         .input-shell label { position:absolute; left:52px; top:50%; transform:translateY(-50%); color:var(--text-muted); font-size:.9rem; pointer-events:none; transition:top .2s ease,transform .2s ease,font-size .2s ease,color .2s ease; }
         .input-shell input:focus, .input-shell input:not(:placeholder-shown) { border-color:var(--border-strong); box-shadow:var(--glow); transform:translateY(-1px); }
@@ -56,7 +53,7 @@
         .input-icon { position:absolute; left:18px; top:50%; transform:translateY(-50%); color:var(--text-muted); pointer-events:none; transition:color .2s ease; }
         .input-icon svg { width:20px; height:20px; fill:currentColor; }
         .input-shell input:focus ~ .input-icon, .input-shell input:not(:placeholder-shown) ~ .input-icon { color:#bfdbfe; }
-        .password-toggle { position:absolute; right:14px; top:50%; transform:translateY(-50%); display:inline-flex; align-items:center; gap:6px; min-height:34px; padding:0 10px; border:0; border-radius:999px; background:transparent; color:var(--text-muted); font-size:.78rem; font-weight:700; cursor:pointer; transition:color .2s ease,background-color .2s ease; }
+        .password-toggle { position:absolute; right:14px; top:50%; transform:translateY(-50%); display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; padding:0; border:0; border-radius:999px; background:transparent; color:var(--text-muted); font-size:.78rem; font-weight:700; cursor:pointer; transition:color .2s ease,background-color .2s ease; }
         .password-toggle:hover, .password-toggle:focus-visible { color:var(--text); background:rgba(255,255,255,.08); outline:none; }
         .password-toggle-icon { font-size:1rem; line-height:1; }
         .submit-button { position:relative; width:100%; height:54px; border:0; border-radius:18px; background:var(--gradient); color:#fff; font-size:.96rem; font-weight:800; cursor:pointer; overflow:hidden; box-shadow:none; transition:transform .2s ease,box-shadow .2s ease; }
@@ -74,24 +71,21 @@
         @media (max-width:1320px) { .hero-copy h1 { font-size:clamp(2.1rem,3.7vw,3.8rem); } }
         @media (max-width:1180px) { .hero { min-height:auto; display:block; } .hero-grid { grid-template-columns:1fr; } .login-panel { position:relative; top:0; max-width:520px; } }
         @media (max-width:900px) { .feature-list { grid-template-columns:1fr; } }
-        @media (max-width:720px) { .site-header, .hero { padding-left:16px; padding-right:16px; } .header-inner { align-items:flex-start; flex-direction:column; } .brand { align-items:flex-start; text-align:left; } .brand-text { font-size:1.06rem; } .hero-copy h1 { font-size:clamp(2.4rem,10vw,3.8rem); } .panel-footer { flex-direction:column; } .mobile-actions { display:flex; } .header-actions .theme-toggle { display:none; } .feature-list { gap:12px; } .feature-list li { padding:13px 14px; } }
+        @media (max-width:720px) { .site-header, .hero { padding-left:16px; padding-right:16px; } .header-inner { align-items:flex-start; flex-direction:column; } .brand { align-items:flex-start; text-align:left; } .brand-text { font-size:1.06rem; } .hero-copy h1 { font-size:clamp(2.4rem,10vw,3.8rem); } .panel-footer { flex-direction:column; } .feature-list { gap:12px; } .feature-list li { padding:13px 14px; } }
         @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; } }
     </style>
 </head>
-<body data-theme="dark">
+<body>
     <div class="page-shell">
         <header class="site-header">
             <div class="header-inner">
-                <a class="brand" th:href="@{/login}" href="/login" aria-label="SmartInv home">
+                <a class="brand" th:href="@{/}" href="/" aria-label="SmartInv home">
                     <img class="brand-mark" th:src="@{/images/smartinv-logo.png}" src="/images/smartinv-logo.png" alt="SmartInv logo">
                     <span class="brand-text">SmartInv</span>
                 </a>
                 <div class="header-actions">
                     <a class="ghost-button" th:href="@{/register}">Create Account</a>
-                    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch color theme">
-                        <svg viewBox="0 0 24 24"><path d="M12 18a6 6 0 1 1 0-12 6 6 0 0 1 0 12Zm0 4-.94-2.82L12 16l.94 3.18L12 22Zm0-14-.94-3.18L12 2l.94 2.82L12 8Zm10 4-2.82.94L16 12l3.18-.94L22 12Zm-14 0-3.18.94L2 12l2.82-.94L8 12Zm9.07 6.07 2.12 2.12-1.41 1.41-2.12-2.12 1.41-1.41ZM6.22 7.64 4.1 5.51 5.51 4.1l2.12 2.12-1.41 1.42Zm11.45-2.13 1.41-1.41 2.12 2.12-1.41 1.41-2.12-2.12ZM6.34 16.66l1.41 1.41-2.12 2.12-1.41-1.41 2.12-2.12Z"/></svg>
-                        <span>Theme</span>
-                    </button>
+                    <a class="ghost-button" th:href="@{/login}">Sign In</a>
                 </div>
             </div>
         </header>
@@ -99,9 +93,9 @@
             <section class="hero-grid">
                 <div>
                     <div class="hero-copy">
-                        <h1>Manage your inventory in one place.</h1>
+                        <h1>Manage Inventory<br>Smarter & Faster.</h1>
                         <p>SmartInv helps your team track stock, manage suppliers, record sales, monitor purchase orders, and view demand predictions with role-based access for admins, managers, staff, and suppliers.</p>
-                        <ul class="feature-list" aria-label="SmartInv features">
+                        <ul class="feature-list" aria-label="SmartInv features" style="display:none">
                             <li><span class="feature-icon" aria-hidden="true">🔐</span><span class="feature-text">Role-Based Secure Login</span></li>
                             <li><span class="feature-icon" aria-hidden="true">📦</span><span class="feature-text">Inventory Management</span></li>
                             <li><span class="feature-icon" aria-hidden="true">📊</span><span class="feature-text">Dashboard Analytics</span></li>
@@ -115,18 +109,11 @@
                 </div>
                 <aside class="login-panel" id="signinPanel">
                     <div class="login-panel-inner">
-                        <div class="mobile-actions">
-                            <button class="theme-toggle js-theme-toggle" type="button" aria-label="Switch color theme">
-                                <svg viewBox="0 0 24 24"><path d="M12 18a6 6 0 1 1 0-12 6 6 0 0 1 0 12Zm0 4-.94-2.82L12 16l.94 3.18L12 22Zm0-14-.94-3.18L12 2l.94 2.82L12 8Zm10 4-2.82.94L16 12l3.18-.94L22 12Zm-14 0-3.18.94L2 12l2.82-.94L8 12Zm9.07 6.07 2.12 2.12-1.41 1.41-2.12-2.12 1.41-1.41ZM6.22 7.64 4.1 5.51 5.51 4.1l2.12 2.12-1.41 1.42Zm11.45-2.13 1.41-1.41 2.12 2.12-1.41 1.41-2.12-2.12ZM6.34 16.66l1.41 1.41-2.12 2.12-1.41-1.41 2.12-2.12Z"/></svg>
-                                <span>Theme</span>
-                            </button>
-                        </div>
-                        <div class="login-badge">Secure workspace access</div>
                         <h2>Welcome back</h2>
                         <p>Sign in with your SmartInv account to continue to the right workspace for your role.</p>
                         <div th:if="${param.disabled}" class="feedback error" role="alert" aria-live="polite">
                             <span class="feedback-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2 1 21h22L12 2Zm1 15h-2v-2h2v2Zm0-4h-2V9h2v4Z"/></svg></span>
-                            <span>This user is disabled. Please contact an administrator for help.</span>
+                            <span>This account is disabled by admin . Contact admin.</span>
                         </div>
                         <div th:if="${param.error}" class="feedback error" role="alert" aria-live="polite">
                             <span class="feedback-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2 1 21h22L12 2Zm1 15h-2v-2h2v2Zm0-4h-2V9h2v4Z"/></svg></span>
@@ -148,16 +135,16 @@
                                 <span class="input-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M17 8h-1V6a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2Zm-6 0V6a2 2 0 0 1 4 0v2h-4Z"/></svg></span>
                                 <button type="button" class="password-toggle" id="passwordToggle" aria-controls="password" aria-label="Show password" aria-pressed="false">
                                     <span class="password-toggle-icon" aria-hidden="true">👁</span>
-                                    <span class="password-toggle-text">Show</span>
                                 </button>
                             </div>
                             <button type="submit" class="submit-button" id="submitButton">
-                                <span class="button-label">Secure Sign In</span>
+                                <span class="button-label">Sign In</span>
                                 <span class="button-loading" aria-hidden="true"><span class="spinner"></span><span>Signing in...</span></span>
                             </button>
                         </form>
                         <div class="panel-links">New user? <a th:href="@{/register}">Create Account</a></div>
-                        <div class="panel-footer"><span>Protected SmartInv sign-in</span><span>Role-based access for every workspace</span></div>
+
+
                     </div>
                 </aside>
             </section>
@@ -165,39 +152,15 @@
     </div>
     <script>
         (function () {
-            var storageKey = 'smartinv-login-theme';
-            var body = document.body;
-            var themeToggles = document.querySelectorAll('#themeToggle, .js-theme-toggle');
             var loginForm = document.getElementById('loginForm');
             var submitButton = document.getElementById('submitButton');
             var passwordInput = document.getElementById('password');
             var passwordToggle = document.getElementById('passwordToggle');
-            function setTheme(theme) {
-                body.setAttribute('data-theme', theme);
-                try { window.localStorage.setItem(storageKey, theme); } catch (error) {}
-            }
             function syncPasswordToggle(isVisible) {
                 if (!passwordToggle) { return; }
                 passwordToggle.setAttribute('aria-label', isVisible ? 'Hide password' : 'Show password');
                 passwordToggle.setAttribute('aria-pressed', String(isVisible));
-                var toggleText = passwordToggle.querySelector('.password-toggle-text');
-                if (toggleText) {
-                    toggleText.textContent = isVisible ? 'Hide' : 'Show';
-                }
             }
-            function getPreferredTheme() {
-                try {
-                    var storedTheme = window.localStorage.getItem(storageKey);
-                    if (storedTheme === 'dark' || storedTheme === 'light') { return storedTheme; }
-                } catch (error) {}
-                return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-            }
-            setTheme(getPreferredTheme());
-            themeToggles.forEach(function (themeToggle) {
-                themeToggle.addEventListener('click', function () {
-                    setTheme(body.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
-                });
-            });
             if (passwordInput && passwordToggle) {
                 syncPasswordToggle(false);
                 passwordToggle.addEventListener('click', function () {

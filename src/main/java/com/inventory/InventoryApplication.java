@@ -1,5 +1,10 @@
 package com.inventory;
 
+import java.awt.Desktop;
+import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
+
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.web.servlet.context.ServletWebServerInitializedEvent;
@@ -30,6 +35,17 @@ public class InventoryApplication {
         System.out.println("Open SmartInv  : " + url);
         System.out.println("\n============================================\n");
 
+        openBrowser(url);
+    }
+
+    private void openBrowser(String url) {
+        try {
+            if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
+                Desktop.getDesktop().browse(new URI(url));
+            }
+        } catch (IOException | URISyntaxException | UnsupportedOperationException | SecurityException ex) {
+            System.out.println("Could not open browser automatically. Open this URL manually: " + url);
+        }
     }
 }
     

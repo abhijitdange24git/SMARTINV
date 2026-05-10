@@ -496,19 +496,21 @@ tr:hover {
 }
 
 .store-settings-form__button {
-    min-width: 8.7rem;
-    min-height: 3.85rem;
+    min-width: 9.5rem;
+    min-height: 3.35rem;
     justify-content: center;
     border: none;
-    border-radius: 1rem;
-    background: linear-gradient(135deg, #5b67f1 0%, #6a5cf0 100%);
-    box-shadow: 0 10px 22px -15px rgba(91, 103, 241, 0.9);
-    font-size: 0.98rem;
-    font-weight: 800;
+    border-radius: var(--radius);
+    background: var(--primary);
+    color: #ffffff;
+    box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.4);
+    font-size: 0.875rem;
+    font-weight: 600;
 }
 
 .store-settings-form__button:hover {
-    background: linear-gradient(135deg, #4f5ae0 0%, #5e53df 100%);
+    background: var(--primary-hover);
+    transform: translateY(-1px);
 }
 
 .user-create-panel {
@@ -659,8 +661,302 @@ tr:hover {
     background: linear-gradient(135deg, #4f5ae0 0%, #5e53df 100%);
 }
 
+.user-password-reset {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    min-width: 190px;
+}
+
+.user-password-reset__toggle,
+.user-password-reset__submit {
+    justify-content: center;
+    border: none;
+    background: #ede9fe;
+    color: #5b21b6;
+}
+
+.user-password-reset__toggle:hover,
+.user-password-reset__submit:hover {
+    background: #ddd6fe;
+}
+
+.user-password-reset__fields {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.user-password-reset__fields[hidden] {
+    display: none;
+}
+
+.user-password-reset__input {
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    color: #0f172a;
+    outline: none;
+}
+
+.user-password-reset__input:focus {
+    border-color: #8b5cf6;
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.14);
+}
+
+.user-password-reset__actions {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.5rem;
+}
+
+.user-password-reset__cancel {
+    border: none;
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.user-password-reset__cancel:hover {
+    background: #e2e8f0;
+}
+
+.supplier-page {
+    display: grid;
+    gap: 2rem;
+}
+
+.supplier-alert {
+    padding: 0.9rem 1rem;
+    border-radius: 8px;
+    font-weight: 700;
+}
+
+.supplier-alert--success {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.supplier-alert--warning {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.supplier-alert--danger {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.supplier-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.supplier-summary-card,
+.supplier-earnings-card,
+.supplier-panel {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    box-shadow: 0 12px 26px -22px rgba(15, 23, 42, 0.55);
+}
+
+.supplier-summary-card {
+    min-height: 13.8rem;
+    padding: 1.7rem 1.8rem;
+}
+
+.supplier-summary-label,
+.supplier-earnings-card span {
+    display: block;
+    color: #8a95a6;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0;
+}
+
+.supplier-summary-card strong {
+    display: block;
+    margin-top: 0.85rem;
+    color: #152033;
+    font-size: 2rem;
+    line-height: 1.1;
+}
+
+.supplier-account-card strong {
+    font-size: 1.65rem;
+}
+
+.supplier-account-card p {
+    margin-top: 0.7rem;
+    color: #4b5563;
+    font-size: 1.05rem;
+}
+
+.supplier-positive {
+    color: #10a06f !important;
+}
+
+.supplier-earnings-card {
+    min-height: 13.8rem;
+    overflow: hidden;
+    text-align: center;
+}
+
+.supplier-earnings-card__today,
+.supplier-earnings-card__total {
+    padding: 1.55rem 1.7rem;
+}
+
+.supplier-earnings-card__today {
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.supplier-earnings-card__today strong {
+    display: block;
+    margin-top: 0.65rem;
+    color: #11a371;
+    font-size: 2rem;
+    letter-spacing: 0;
+}
+
+.supplier-earnings-card__total span {
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 0.78rem;
+}
+
+.supplier-earnings-card__total strong {
+    display: block;
+    margin: 0.7rem 0 1.2rem;
+    color: #17263b;
+    font-size: 2rem;
+    letter-spacing: 0.08em;
+}
+
+.supplier-detail-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.5rem;
+    padding: 0 1.4rem;
+    border-radius: 8px;
+    background: #ecfeff;
+    color: #164e63;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.supplier-panel {
+    overflow: hidden;
+}
+
+.supplier-panel--empty {
+    padding: 1.5rem;
+    border-left: 4px solid #ef4444;
+}
+
+.supplier-panel--empty h2 {
+    margin-bottom: 0.5rem;
+}
+
+.supplier-panel--empty p {
+    color: var(--text-secondary);
+}
+
+.supplier-panel__header {
+    padding: 1.7rem 1.8rem;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.supplier-panel__header h2 {
+    margin: 0;
+    color: #111827;
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+.supplier-panel__header p {
+    margin-top: 0.55rem;
+    color: #8a95a6;
+    font-size: 1rem;
+}
+
+.supplier-table-wrap {
+    overflow-x: auto;
+}
+
+.supplier-orders-table th {
+    background: #f8fafc;
+    color: #334155;
+    font-size: 0.75rem;
+}
+
+.supplier-orders-table td {
+    color: #273449;
+    vertical-align: middle;
+}
+
+.supplier-empty-cell {
+    padding: 2rem !important;
+    color: var(--text-muted) !important;
+    text-align: center;
+}
+
+.supplier-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.supplier-actions form {
+    margin: 0;
+}
+
+.supplier-action {
+    min-height: 2.35rem;
+    justify-content: center;
+    border: none;
+    border-radius: 8px;
+    font-weight: 800;
+}
+
+.supplier-action--accept {
+    background: #5b5ce2;
+    color: #ffffff;
+    box-shadow: 0 10px 18px -14px rgba(79, 70, 229, 0.8);
+}
+
+.supplier-action--reject {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.supplier-action--invoice {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.supplier-action--disabled {
+    background: #e2e8f0;
+    color: #64748b;
+    cursor: not-allowed;
+}
+
+.supplier-no-actions {
+    color: #8a95a6;
+    font-size: 0.95rem;
+}
+
 @media (max-width: 960px) {
     .viz-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .supplier-summary-grid {
         grid-template-columns: 1fr;
     }
 

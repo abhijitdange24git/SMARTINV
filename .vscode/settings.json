@@ -3,8 +3,12 @@
     "java.configuration.updateBuildConfiguration": "automatic",
     "java.compile.nullAnalysis.mode": "automatic",
     "java.import.maven.enabled": true,
-    "java.project.sourcePaths": [
-        "src/main/java",
-        "src/test/java"
-    ]
+    "java.project.referencedLibraries": [
+        "target/dependency/*.jar"
+    ],
+    "workbench.browser.openLocalhostLinks": false,
+    "simpleBrowser.useIntegratedBrowser": false,
+    "files.readonlyInclude": {
+        "{**/.c4z/.extsrcs/*.PROTSYM.cbl,**/.c4z/.extsrcs/*.PROTSYM.listing}": true
+    }
 }

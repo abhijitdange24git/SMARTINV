@@ -11,6 +11,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -44,7 +45,11 @@ public class UserService {
 
     @Transactional(readOnly = true)
     public List<User> getAllUsers() {
-        return userRepository.findAll();
+        return userRepository.findAll().stream()
+                .sorted(Comparator.comparingInt((User user) -> roleSortOrder(user.getRole()))
+                        .thenComparing(user -> safeLower(user.getFullName()))
+                        .thenComparing(user -> safeLower(user.getUsername())))
+                .toList();
     }
 
     @Transactional
@@ -111,5 +116,21 @@ public class UserService {
         }
         return supplierRepository.findById(userDTO.getSupplierId())
                 .orElseThrow(() -> new RuntimeException("Assigned supplier not found"));
+    }
+
+    private int roleSortOrder(Role role) {
+        if (role == null) {
+            return 99;
+        }
+        return switch (role) {
+            case ADMIN -> 0;
+            case MANAGER -> 1;
+            case STAFF -> 2;
+            case SUPPLIER -> 3;
+        };
+    }
+
+    private String safeLower(String value) {
+        return value == null ? "" : value.toLowerCase();
     }
 }

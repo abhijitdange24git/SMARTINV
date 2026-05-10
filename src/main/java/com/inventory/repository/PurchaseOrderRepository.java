@@ -30,4 +30,15 @@ public interface PurchaseOrderRepository extends JpaRepository<PurchaseOrder, Lo
             WHERE po.id = :id
             """)
     Optional<PurchaseOrder> findByIdWithDetails(@Param("id") Long id);
+
+    @Query("""
+            SELECT DISTINCT po
+            FROM PurchaseOrder po
+            LEFT JOIN FETCH po.supplier
+            LEFT JOIN FETCH po.items item
+            LEFT JOIN FETCH item.product
+            WHERE po.supplier.id = :supplierId
+            ORDER BY po.createdAt DESC, po.id DESC
+            """)
+    List<PurchaseOrder> findAllWithDetailsBySupplierId(@Param("supplierId") Long supplierId);
 }

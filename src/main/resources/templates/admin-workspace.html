@@ -1,0 +1,34 @@
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::#admin_workspace_content})}">
+
+<body>
+    <div id="admin_workspace_content">
+        <div th:if="${storeSettingsSuccessMessage != null}"
+            style="margin-bottom: 1rem; padding: 0.9rem 1rem; border-radius: 12px; background: #dcfce7; color: #166534; font-weight: 600;"
+            th:text="${storeSettingsSuccessMessage}">
+            Business name updated.
+        </div>
+
+        <section class="store-settings-panel">
+            <div class="store-settings-panel__topline"></div>
+            <div class="store-settings-panel__header">
+                <div>
+                    <h2 class="store-settings-panel__title">Store Settings</h2>
+                    <p class="store-settings-panel__subtitle">Set  the business name</p>
+                </div>
+            </div>
+            <form class="store-settings-form" th:action="@{/admin-workspace/store-settings}" action="/admin-workspace/store-settings" method="post">
+                <label class="store-settings-form__label" for="businessName">Business Name</label>
+                <div class="store-settings-form__row">
+                    <div class="store-settings-form__field">
+                        <input id="businessName" class="store-settings-form__input" type="text" name="businessName"
+                            th:value="${displayBusinessName}" value="SmartInv" required maxlength="120">
+                    </div>
+                    <button type="submit" class="btn store-settings-form__button">Save Name</button>
+                </div>
+            </form>
+        </section>
+
+    </div>
+</body>
+
+</html>

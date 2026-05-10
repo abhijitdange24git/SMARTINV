@@ -12,7 +12,7 @@
                         style="min-height: 46px; list-style: none; cursor: pointer; display: inline-flex; align-items: center;">
                         Download Purchase Report
                     </summary>
-                    <form th:action="@{/admin/orders/report/export}" method="get"
+                    <form th:action="@{/purchases/report/export}" method="get"
                         style="display: flex; gap: 0.75rem; align-items: end; flex-wrap: wrap; justify-content: flex-end; margin-top: 0.75rem;">
                         <div class="form-group" style="margin-bottom: 0;">
                             <label for="purchaseReportStartDate">Report Start Date</label>
@@ -29,13 +29,13 @@
                         <button type="submit" class="btn btn-primary" style="min-height: 46px;">
                             Download Filtered Report
                         </button>
-                        <a th:href="@{/admin/orders/report/export}" class="btn"
+                        <a th:href="@{/purchases/report/export}" class="btn"
                             style="min-height: 46px; display: inline-flex; align-items: center; text-decoration: none; background: #e2e8f0; color: var(--text-primary);">
                             Download All
                         </a>
                     </form>
                 </details>
-                <a th:href="@{/admin/orders/add}" class="btn btn-primary">
+                <a th:href="@{/purchases/add}" class="btn btn-primary">
                     Create New PO
                 </a>
             </div>
@@ -76,10 +76,10 @@
                             Date</td>
                         <td>
                             <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                                <a th:href="@{/admin/orders/{id}(id=${order.id})}" class="btn"
+                                <a th:href="@{/purchases/{id}(id=${order.id})}" class="btn"
                                     style="background: #f1f5f9; padding: 0.4rem 0.8rem; text-decoration: none; color: inherit;">Details</a>
                                 <form th:if="${order.status != null and order.status.name() == 'PENDING'}"
-                                    th:action="@{/admin/orders/approve/{id}(id=${order.id})}" method="post" style="margin: 0;">
+                                    th:action="@{/purchases/approve/{id}(id=${order.id})}" method="post" style="margin: 0;">
                                     <button type="submit" class="btn btn-primary" style="padding: 0.4rem 0.8rem;">Approve</button>
                                 </form>
                                 <button type="button"
@@ -97,10 +97,7 @@
                                     style="background: #e2e8f0; color: #64748b; padding: 0.4rem 0.8rem; border: none; cursor: not-allowed; border-radius: 10px; box-shadow: none;">
                                     Download Invoice
                                 </button>
-                                <form sec:authorize="hasRole('ADMIN')" th:action="@{/admin/orders/delete/{id}(id=${order.id})}" method="post" style="margin: 0;">
-                                    <button type="submit" class="btn" style="background: #fee2e2; color: #dc2626; padding: 0.4rem 0.8rem; border: none; cursor: pointer; border-radius: 4px;"
-                                        th:attr="onclick=|return confirm('Are you sure you want to delete purchase order #PO-${order.id} from history? This action cannot be undone.');|">Delete</button>
-                                </form>
+                                <!-- Delete action removed for purchase orders -->
                             </div>
                         </td>
                     </tr>
@@ -139,7 +136,7 @@
                         }
 
                         try {
-                            const response = await fetch('/api/orders/' + orderId + '/invoice', {
+                            const response = await fetch('/purchases/invoice/' + orderId, {
                                 method: 'GET',
                                 headers: {
                                     'Accept': 'application/pdf'

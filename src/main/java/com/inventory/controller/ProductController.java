@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
 
 import com.inventory.entity.Category;
 import com.inventory.entity.Product;
@@ -21,7 +20,6 @@ import com.inventory.service.ProductService;
 import com.inventory.service.SupplierService;
 
 @Controller
-@RequestMapping("/products")
 @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
 public class ProductController {
 
@@ -46,7 +44,7 @@ public class ProductController {
     @Autowired
     private com.inventory.service.ReportService reportService;
 
-    @GetMapping
+    @GetMapping("/inventory")
     public String listProducts(Model model) {
         List<Product> products = productService.getAllProducts();
 
@@ -56,7 +54,7 @@ public class ProductController {
         return "products";
     }
 
-    @GetMapping("/add")
+    @GetMapping("/inventory/add")
     public String addProductForm(Model model) {
         Product product = new Product();
         com.inventory.entity.Inventory inventory = new com.inventory.entity.Inventory();
@@ -70,7 +68,7 @@ public class ProductController {
         return "product-form";
     }
 
-    @GetMapping("/edit/{id}")
+    @GetMapping("/inventory/edit/{id}")
     public String editProductForm(@PathVariable Long id, Model model) {
         Product product = productService.getProductById(id);
         if (product.getInventory() == null) {
@@ -94,7 +92,7 @@ public class ProductController {
                 .collect(Collectors.toList());
     }
 
-    @PostMapping("/save")
+    @PostMapping("/inventory/save")
     public String saveProduct(@ModelAttribute Product product, BindingResult result) {
         if (result.hasErrors()) {
             return "product-form";
@@ -107,21 +105,26 @@ public class ProductController {
             product.setSupplier(null);
         }
         productService.saveProduct(product);
-        return "redirect:/products";
+        return "redirect:/inventory";
     }
 
-    @GetMapping("/delete/{id}")
+    @GetMapping("/inventory/delete/{id}")
     public String deleteProduct(@PathVariable Long id) {
         productService.deleteProduct(id);
-        return "redirect:/products";
+        return "redirect:/inventory";
     }
 
-    @GetMapping("/report/export/pdf")
+    @GetMapping("/inventory/report/export/pdf")
     public org.springframework.http.ResponseEntity<byte[]> exportInventoryReportPdf() {
         byte[] pdf = reportService.generateInventorySummaryPdf();
         org.springframework.http.HttpHeaders headers = new org.springframework.http.HttpHeaders();
         headers.add(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=inventory-report.pdf");
         headers.add(org.springframework.http.HttpHeaders.CONTENT_TYPE, "application/pdf");
         return new org.springframework.http.ResponseEntity<>(pdf, headers, org.springframework.http.HttpStatus.OK);
+    }
+
+    @GetMapping({ "/products", "/products/**" })
+    public String redirectLegacyProductRoutes() {
+        return "redirect:/inventory";
     }
 }

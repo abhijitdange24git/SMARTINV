@@ -1,0 +1,103 @@
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::#supplier_orders_content})}">
+
+<body>
+    <div id="supplier_orders_content" class="supplier-page">
+        <div th:if="${status == 'accepted'}" class="supplier-alert supplier-alert--success">Order accepted successfully.</div>
+        <div th:if="${status == 'rejected'}" class="supplier-alert supplier-alert--warning">Order rejected successfully.</div>
+        <div th:if="${status == 'action-error' or status == 'supplier-missing'}" class="supplier-alert supplier-alert--danger">The supplier action could not be completed.</div>
+
+        <div th:if="${!hasLinkedSupplier}" class="supplier-panel supplier-panel--empty">
+            <h2>Supplier Profile Not Linked</h2>
+            <p>Your user account is not assigned to a supplier profile yet. Please contact an administrator.</p>
+        </div>
+
+        <div th:if="${hasLinkedSupplier}">
+            <section class="supplier-summary-grid">
+                <article class="supplier-summary-card supplier-account-card">
+                    <span class="supplier-summary-label">Supplier Account</span>
+                    <strong th:text="${supplier.name}">Supplier</strong>
+                    <p th:text="${supplier.email}">supplier@example.com</p>
+                </article>
+
+                <article class="supplier-summary-card">
+                    <span class="supplier-summary-label">Awaiting Response</span>
+                    <strong th:text="${awaitingResponseCount}">0</strong>
+                </article>
+
+                <article class="supplier-summary-card">
+                    <span class="supplier-summary-label">Accepted Orders</span>
+                    <strong class="supplier-positive" th:text="${acceptedOrderCount}">0</strong>
+                </article>
+
+                <article class="supplier-earnings-card">
+                    <div class="supplier-earnings-card__today">
+                        <span>Today's Earnings</span>
+                        <strong th:utext="|&#8377;${#numbers.formatDecimal(todayEarnings, 1, 'COMMA', 2, 'POINT')}|">&#8377;0.00</strong>
+                    </div>
+                    <div class="supplier-earnings-card__total">
+                        <span>Total Earnings</span>
+                        <strong th:utext="|&#8377;${#numbers.formatDecimal(totalEarnings, 1, 'COMMA', 2, 'POINT')}|">&#8377;0.00</strong>
+                        <a th:href="@{/supplier/orders}" class="supplier-detail-link">View Details</a>
+                    </div>
+                </article>
+            </section>
+
+            <section class="supplier-panel">
+                <div class="supplier-panel__header">
+                    <h2>Assigned Purchase Orders</h2>
+                    <p>You can only view and update orders assigned to your supplier profile.</p>
+                </div>
+
+                <div class="supplier-table-wrap">
+                    <table class="supplier-orders-table">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Order Date</th>
+                                <th>Expected Delivery</th>
+                                <th>Quantity</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:if="${orders.isEmpty()}">
+                                <td colspan="7" class="supplier-empty-cell">No purchase orders have been assigned to your supplier profile.</td>
+                            </tr>
+                            <tr th:each="order : ${orders}">
+                                <td>
+                                    <strong>PO-<span th:text="${order.id}">000</span></strong>
+                                </td>
+                                <td th:text="${order.orderDate != null ? #temporals.format(order.orderDate, 'dd MMM yyyy HH:mm') : 'N/A'}">Date</td>
+                                <td th:text="${order.expectedDeliveryDate != null ? #temporals.format(order.expectedDeliveryDate, 'dd MMM yyyy') : 'N/A'}">Date</td>
+                                <td th:text="${order.quantity}">0</td>
+                                <td th:utext="|&#8377;${order.totalAmount != null ? #numbers.formatDecimal(order.totalAmount, 1, 'COMMA', 2, 'POINT') : '0.00'}|">&#8377;0.00</td>
+                                <td th:text="${order.status != null ? order.status : 'UNKNOWN'}">PENDING</td>
+                                <td>
+                                    <div class="supplier-actions">
+                                        <form th:if="${order.status != null and order.status.name() == 'APPROVED'}"
+                                            th:action="@{/supplier/orders/{id}/accept(id=${order.id})}" method="post">
+                                            <button type="submit" class="btn supplier-action supplier-action--accept">Accept</button>
+                                        </form>
+                                        <form th:if="${order.status != null and order.status.name() == 'APPROVED'}"
+                                            th:action="@{/supplier/orders/{id}/reject(id=${order.id})}" method="post">
+                                            <button type="submit" class="btn supplier-action supplier-action--reject">Reject</button>
+                                        </form>
+                                        <a th:if="${order.status != null and order.status.name() == 'PAID'}"
+                                            th:href="@{/supplier/orders/{id}/invoice(id=${order.id})}"
+                                            class="btn supplier-action supplier-action--invoice">Download Invoice</a>
+                                        <button th:if="${order.status == null or order.status.name() != 'PAID'}"
+                                            type="button" class="btn supplier-action supplier-action--disabled" disabled>Download Invoice</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </div>
+</body>
+
+</html>

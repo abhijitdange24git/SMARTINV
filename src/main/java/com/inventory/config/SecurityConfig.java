@@ -35,6 +35,7 @@ public class SecurityConfig {
         public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
                 http.csrf(csrf -> csrf.disable())
                                 .authorizeHttpRequests((authorize) -> authorize
+                                                .requestMatchers("/").permitAll()
                                                 .requestMatchers("/debug/ping").permitAll()
                                                 .requestMatchers("/error").permitAll()
                                                 .requestMatchers("/access-denied").permitAll()
@@ -46,11 +47,13 @@ public class SecurityConfig {
                                                 .requestMatchers("/img/**").permitAll()
                                                 .requestMatchers("/api/supplier/**", "/supplier/**")
                                                 .hasRole("SUPPLIER")
-                                                .requestMatchers("/admin/orders", "/admin/orders/**")
+                                                .requestMatchers("/purchases", "/purchases/**", "/admin/orders",
+                                                                "/admin/orders/**")
                                                 .hasAnyRole("ADMIN", "MANAGER")
-                                                .requestMatchers("/api/admin/**", "/admin/**", "/users/**")
+                                                .requestMatchers("/api/admin/**", "/admin/**", "/admin-workspace/**",
+                                                                "/user-managment/**", "/users/**")
                                                 .hasRole("ADMIN")
-                                                .requestMatchers("/api/products/**", "/products/**")
+                                                .requestMatchers("/api/products/**", "/products/**", "/inventory/**")
                                                 .hasAnyRole("ADMIN", "MANAGER")
                                                 .requestMatchers("/api/suppliers/**", "/suppliers/**")
                                                 .hasAnyRole("ADMIN", "MANAGER")
@@ -63,7 +66,7 @@ public class SecurityConfig {
                                                 .requestMatchers("/api/sales/**", "/sales/**")
                                                 .hasAnyRole("ADMIN", "MANAGER", "STAFF")
                                                 .requestMatchers("/api/payments/**")
-                                                .hasRole("ADMIN")
+                                                .hasAnyRole("ADMIN", "MANAGER")
                                                 .requestMatchers("/dashboard", "/metrics/**", "/api/prediction/**")
                                                 .hasAnyRole("ADMIN", "MANAGER")
                                                 .anyRequest().authenticated())

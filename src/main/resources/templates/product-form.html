@@ -210,7 +210,7 @@
                         <span class="product-form-pill">Inventory Setup</span>
                     </div>
 
-                    <form th:action="@{/products/save}" th:object="${product}" method="post" class="product-form">
+                    <form th:action="@{/inventory/save}" th:object="${product}" method="post" class="product-form">
                         <input type="hidden" th:field="*{id}" />
                         <input type="hidden" th:field="*{inventory.id}" />
 
@@ -271,7 +271,7 @@
 
                         <div class="product-actions">
                             <button type="submit" class="btn btn-primary">Save Product Configuration</button>
-                            <a th:href="@{/products}" class="btn btn-neutral">Cancel</a>
+                            <a th:href="@{/inventory}" class="btn btn-neutral">Cancel</a>
                         </div>
                     </form>
                 </div>

@@ -195,13 +195,14 @@
                         <span class="order-form-pill">Procurement</span>
                     </div>
 
-                    <form th:action="@{/admin/orders/save}" th:object="${order}" method="post" class="order-form">
+                    <form th:action="@{/purchases/save}" th:object="${order}" method="post" class="order-form">
                         <div class="order-form-grid">
                             <div class="order-field full-width">
                                 <label class="order-label" for="productId">Product</label>
                                 <select id="productId" name="productId" class="order-select" required>
                                     <option value="">Select a product...</option>
                                     <option th:each="product : ${products}" th:value="${product.id}"
+                                        th:attr="data-supplier-id=${product.supplier != null ? product.supplier.id : ''}"
                                         th:text="${product.name + ' - Rs. ' + #numbers.formatDecimal(product.unitPrice, 1, 2)}"></option>
                                 </select>
                                 <p class="order-helper">Choose the inventory item this purchase order is replenishing.</p>
@@ -209,7 +210,7 @@
 
                             <div class="order-field full-width">
                                 <label class="order-label" for="supplierId">Target Supplier</label>
-                                <select id="supplierId" th:field="*{supplier.id}" class="order-select">
+                                <select id="supplierId" name="supplierId" class="order-select">
                                     <option value="">Select an approved supplier...</option>
                                     <option th:each="sup : ${suppliers}" th:value="${sup.id}" th:text="${sup.name}"></option>
                                 </select>
@@ -247,12 +248,32 @@
 
                         <div class="order-actions">
                             <button type="submit" class="btn btn-primary">Generate Purchase Order</button>
-                            <a th:href="@{/admin/orders}" class="btn btn-neutral">Discard Draft</a>
+                            <a th:href="@{/purchases}" class="btn btn-neutral">Discard Draft</a>
                         </div>
                     </form>
                 </div>
             </div>
         </div>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                var productSelect = document.getElementById('productId');
+                var supplierSelect = document.getElementById('supplierId');
+
+                if (!productSelect || !supplierSelect) {
+                    return;
+                }
+
+                productSelect.addEventListener('change', function () {
+                    var selectedProduct = productSelect.options[productSelect.selectedIndex];
+                    var supplierId = selectedProduct ? selectedProduct.getAttribute('data-supplier-id') : '';
+
+                    if (supplierId) {
+                        supplierSelect.value = supplierId;
+                    }
+                });
+            });
+        </script>
     </div>
 </body>
 

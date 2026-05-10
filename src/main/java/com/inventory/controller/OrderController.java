@@ -1,6 +1,7 @@
 package com.inventory.controller;
 
 import com.inventory.dto.OrderDTO;
+import com.inventory.entity.OrderStatus;
 import com.inventory.entity.PurchaseOrder;
 import com.inventory.entity.PurchaseOrderItem;
 import com.inventory.entity.Supplier;
@@ -18,18 +19,19 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.ui.Model;
-import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
 import com.inventory.service.PaymentService;
 
 @Controller
-@RequestMapping("/admin/orders")
+@RequestMapping("/purchases")
 public class OrderController {
     private static final ZoneId BUSINESS_ZONE = ZoneId.of("Asia/Kolkata");
 
@@ -159,6 +161,9 @@ public class OrderController {
         model.addAttribute("primaryUnitPrice", primaryUnitPrice);
         model.addAttribute("payments", payments);
         model.addAttribute("razorpayKeyId", razorpayKeyId);
+        model.addAttribute("canPay", paymentService.canAcceptPayment(order)
+                && order.getTotalAmount() != null
+                && order.getTotalAmount().compareTo(BigDecimal.ZERO) > 0);
         model.addAttribute("pageTitle", "Purchase Order #PO-" + id);
         return "order-details";
     }
@@ -180,40 +185,32 @@ public class OrderController {
 
     @PostMapping("/save")
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
-    public String saveOrder(@ModelAttribute PurchaseOrder order,
-                            BindingResult result,
-                            @RequestParam LocalDate orderDate,
-                            @RequestParam Long productId) {
-        if (result.hasErrors()) {
-            modelAttributesForOrderForm(result);
-            return "order-form";
-        }
+    public String saveOrder(@RequestParam Long productId,
+                            @RequestParam(value = "supplierId", required = false) Long supplierId,
+                            @RequestParam(value = "orderDate", required = false)
+                            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate orderDate,
+                            @RequestParam(value = "expectedDeliveryDate", required = false)
+                            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime expectedDeliveryDate,
+                            @RequestParam(value = "quantity", required = false, defaultValue = "1") Integer quantity,
+                            @RequestParam(value = "totalAmount", required = false) BigDecimal totalAmount) {
         OrderDTO orderDTO = OrderDTO.builder()
                 .productId(productId)
-                .quantity(order.getQuantity())
-                .status(order.getStatus())
-                .orderDate(orderDate.atStartOfDay())
-                .expectedDeliveryDate(order.getExpectedDeliveryDate())
-                .totalAmount(order.getTotalAmount())
+                .quantity(quantity)
+                .supplierId(supplierId)
+                .status(OrderStatus.PENDING)
+                .orderDate(orderDate != null ? orderDate.atStartOfDay() : null)
+                .expectedDeliveryDate(expectedDeliveryDate)
+                .totalAmount(totalAmount)
                 .build();
         orderService.createPurchaseOrder(orderDTO);
-        return "redirect:/admin/orders";
-    }
-
-    private void modelAttributesForOrderForm(BindingResult result) {
-        result.getModel().put("products", productService.getAllProducts());
-        result.getModel().put("suppliers", supplierService.getAllSuppliers());
-        LocalDate today = LocalDate.now(BUSINESS_ZONE);
-        result.getModel().put("defaultOrderDate", today);
-        result.getModel().put("maxOrderDate", today);
-        result.getModel().put("pageTitle", "Create Purchase Order");
+        return "redirect:/purchases";
     }
 
     @PostMapping("/generate")
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
     public String generateOrder(@RequestParam Long productId, @RequestParam int quantity) {
         orderService.generateOrder(productId, quantity);
-        return "redirect:/admin/orders";
+        return "redirect:/purchases";
     }
 
     @PostMapping("/approve/{id}")
@@ -221,21 +218,38 @@ public class OrderController {
     public String approveOrder(@PathVariable Long id) {
         // We'll use "System Admin" as the approver for now since Principal logic is absent in this method
         orderService.approveOrder(id, "System Admin");
-        return "redirect:/admin/orders";
+        return "redirect:/purchases";
     }
 
     @PostMapping("/update-quantity/{id}")
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
     public String updateOrderQuantity(@PathVariable Long id, @RequestParam int quantity) {
         orderService.updateOrderQuantity(id, quantity);
-        return "redirect:/admin/orders/" + id;
+        return "redirect:/purchases/" + id;
     }
 
     @PostMapping("/delete/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public String deleteOrder(@PathVariable Long id) {
         orderService.deleteOrder(id);
-        return "redirect:/admin/orders";
+        return "redirect:/purchases";
+    }
+
+    @GetMapping("/invoice/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+    @ResponseBody
+    public ResponseEntity<byte[]> downloadOrderInvoice(@PathVariable Long id) {
+        PurchaseOrder order = orderService.getOrderDetailsById(id)
+                .orElseThrow(() -> new RuntimeException("Purchase order not found: " + id));
+        byte[] pdf = reportService.generatePurchaseOrderPdf(order);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_PDF);
+        headers.setContentDisposition(ContentDisposition.attachment()
+                .filename("Invoice_PO-" + id + ".pdf")
+                .build());
+        return ResponseEntity.ok()
+                .headers(headers)
+                .body(pdf);
     }
 }
 

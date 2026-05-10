@@ -1,0 +1,588 @@
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+    th:replace="~{layout :: layout(~{::#order_details_content})}">
+
+<body>
+    <div id="order_details_content">
+        <style>
+            .purchase-detail-shell {
+                max-width: 980px;
+                margin: 0 auto;
+            }
+
+            .purchase-detail-card {
+                background: #ffffff;
+                border: 1px solid #e2e8f0;
+                border-radius: 8px;
+                box-shadow: 0 14px 34px -28px rgba(15, 23, 42, 0.5);
+                padding: 1.55rem 1.55rem 0;
+                overflow: hidden;
+            }
+
+            .purchase-detail-header {
+                display: flex;
+                align-items: flex-start;
+                justify-content: space-between;
+                gap: 1rem;
+                margin-bottom: 1.9rem;
+            }
+
+            .purchase-detail-title {
+                margin: 0;
+                color: #1e293b;
+                font-size: 1.55rem;
+                font-weight: 800;
+                line-height: 1.15;
+            }
+
+            .purchase-detail-muted {
+                margin-top: 0.45rem;
+                color: #8b97a8;
+                font-size: 0.92rem;
+                font-weight: 500;
+            }
+
+            .purchase-detail-status {
+                min-width: 5rem;
+                justify-content: center;
+                background: #e0f2fe !important;
+                color: #075985 !important;
+                padding: 0.62rem 1.35rem;
+                font-weight: 800;
+            }
+
+            .purchase-detail-status.badge-paid {
+                background: #dcfce7 !important;
+                color: #15803d !important;
+            }
+
+            .purchase-detail-status.badge-warning {
+                background: #fef3c7 !important;
+                color: #92400e !important;
+            }
+
+            .purchase-detail-summary {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 1.15rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .purchase-detail-summary-card,
+            .purchase-detail-metric {
+                min-width: 0;
+                border-radius: 8px;
+                background: #f8fafc;
+                padding: 1rem 1.15rem;
+            }
+
+            .purchase-detail-label {
+                display: block;
+                margin-bottom: 0.62rem;
+                color: #8a96a7;
+                font-size: 0.74rem;
+                font-weight: 800;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+            }
+
+            .purchase-detail-value {
+                color: #1e293b;
+                font-size: 1rem;
+                font-weight: 800;
+                line-height: 1.35;
+            }
+
+            .purchase-detail-subvalue {
+                margin-top: 0.35rem;
+                color: #8b97a8;
+                font-size: 0.84rem;
+                font-weight: 500;
+                overflow-wrap: anywhere;
+            }
+
+            .purchase-detail-total {
+                color: #6673dc;
+                font-size: 1.75rem;
+                letter-spacing: 0;
+            }
+
+            .purchase-detail-metrics {
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 1.15rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .purchase-pricing-breakdown {
+                border: 1px solid #bfdbfe;
+                border-radius: 8px;
+                background: #eff6ff;
+                padding: 1rem 1.15rem;
+                margin-bottom: 1.75rem;
+            }
+
+            .purchase-pricing-breakdown .purchase-detail-label {
+                color: #2563eb;
+            }
+
+            .purchase-pricing-copy {
+                color: #1e293b;
+                font-weight: 800;
+            }
+
+            .purchase-items-table {
+                margin-bottom: 1.75rem;
+                box-shadow: 0 10px 24px -22px rgba(15, 23, 42, 0.5);
+            }
+
+            .purchase-items-table th {
+                padding: 0.85rem 1.25rem;
+                font-size: 0.72rem;
+            }
+
+            .purchase-items-table td {
+                padding: 1rem 1.25rem;
+            }
+
+            .purchase-payment-panel {
+                display: grid;
+                justify-items: center;
+                gap: 1rem;
+                padding: 1.95rem 1rem;
+                border-top: 1px solid #e2e8f0;
+                border-bottom: 1px solid #e2e8f0;
+                text-align: center;
+            }
+
+            .purchase-payment-panel p {
+                margin: 0;
+                color: #8b97a8;
+                font-size: 0.92rem;
+            }
+
+            .purchase-payment-panel .btn {
+                min-width: 230px;
+                justify-content: center;
+                border: none;
+                background: linear-gradient(135deg, #6472df 0%, #6d45ad 100%);
+                box-shadow: 0 14px 24px -18px rgba(79, 70, 229, 0.9);
+            }
+
+            .payment-message {
+                min-height: 1.25rem;
+                font-weight: 700;
+            }
+
+            .payment-message.error {
+                color: #dc2626;
+            }
+
+            .payment-message.success {
+                color: #15803d;
+            }
+
+            .purchase-status-note {
+                padding: 1.1rem 1.2rem;
+                border-top: 1px solid #e2e8f0;
+                border-bottom: 1px solid #e2e8f0;
+                background: #f8fafc;
+                color: #475569;
+                font-size: 0.95rem;
+                text-align: center;
+            }
+
+            .purchase-detail-footer {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 1rem;
+                flex-wrap: wrap;
+                padding: 1.35rem 0;
+            }
+
+            .purchase-detail-actions,
+            .purchase-admin-actions {
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+                flex-wrap: wrap;
+            }
+
+            .btn-neutral {
+                background: #f1f5f9;
+                color: #1e293b;
+                box-shadow: none;
+            }
+
+            .btn-danger {
+                background: #fee2e2;
+                color: #dc2626;
+                box-shadow: none;
+            }
+
+            .purchase-quantity-form {
+                display: flex;
+                align-items: end;
+                gap: 0.75rem;
+                flex-wrap: wrap;
+            }
+
+            .purchase-quantity-form input {
+                width: 120px;
+                min-height: 2.6rem;
+                padding: 0.65rem 0.8rem;
+                border: 1px solid #dbe4ef;
+                border-radius: 8px;
+                color: #1e293b;
+            }
+
+            .purchase-payments {
+                margin-top: 1.5rem;
+            }
+
+            .purchase-payments-title {
+                margin: 0 0 0.85rem;
+                color: #1e293b;
+                font-size: 1rem;
+                font-weight: 800;
+            }
+
+            @media (max-width: 1100px) {
+                .purchase-detail-shell {
+                    max-width: 100%;
+                }
+            }
+
+            @media (max-width: 760px) {
+                .purchase-detail-card {
+                    padding: 1.2rem 1.2rem 0;
+                }
+
+                .purchase-detail-header,
+                .purchase-detail-footer {
+                    align-items: stretch;
+                    flex-direction: column;
+                }
+
+                .purchase-detail-summary,
+                .purchase-detail-metrics {
+                    grid-template-columns: 1fr;
+                }
+
+                .purchase-detail-title {
+                    font-size: 1.3rem;
+                }
+
+                .purchase-detail-total {
+                    font-size: 1.4rem;
+                }
+
+                .purchase-items-table {
+                    overflow-x: auto;
+                }
+
+                .purchase-payment-panel .btn,
+                .purchase-detail-actions .btn,
+                .purchase-admin-actions .btn,
+                .purchase-quantity-form,
+                .purchase-quantity-form button {
+                    width: 100%;
+                    justify-content: center;
+                }
+
+                .purchase-quantity-form input {
+                    width: 100%;
+                }
+            }
+        </style>
+
+        <div class="purchase-detail-shell">
+            <div class="purchase-detail-card">
+                <div class="purchase-detail-header">
+                    <div>
+                        <h2 class="purchase-detail-title">Purchase Order #PO-<span th:text="${order.id}">000</span></h2>
+                        <p class="purchase-detail-muted"
+                            th:text="${order.createdAt != null ? 'Created on ' + #temporals.format(order.createdAt, 'MMM dd, yyyy HH:mm') : (order.orderDate != null ? 'Created on ' + #temporals.format(order.orderDate, 'MMM dd, yyyy HH:mm') : 'Created date unavailable')}">
+                            Created on Apr 21, 2026 23:38
+                        </p>
+                    </div>
+                    <span th:if="${order.status != null}" class="badge purchase-detail-status"
+                        th:classappend="${order.status.name() == 'PAID' ? 'badge-paid' : (order.status.name() == 'PENDING' ? 'badge-warning' : '')}"
+                        th:text="${order.status}">SENT</span>
+                    <span th:if="${order.status == null}" class="badge purchase-detail-status">UNKNOWN</span>
+                </div>
+
+                <div class="purchase-detail-summary">
+                    <div class="purchase-detail-summary-card">
+                        <span class="purchase-detail-label">Supplier</span>
+                        <div class="purchase-detail-value"
+                            th:text="${order.supplier != null and order.supplier.name != null ? order.supplier.name : 'Unknown Supplier'}">
+                            samsung
+                        </div>
+                        <div class="purchase-detail-subvalue"
+                            th:text="${order.supplier != null and order.supplier.email != null ? order.supplier.email : 'Email unavailable'}">
+                            samsung@gmail.com
+                        </div>
+                    </div>
+
+                    <div class="purchase-detail-summary-card">
+                        <span class="purchase-detail-label">Total Amount</span>
+                        <div class="purchase-detail-value purchase-detail-total"
+                            th:text="${order.totalAmount != null ? 'Rs. ' + order.totalAmount : 'Rs. 0.00'}">
+                            Rs. 14000.00
+                        </div>
+                    </div>
+                </div>
+
+                <div class="purchase-detail-metrics">
+                    <div class="purchase-detail-metric">
+                        <span class="purchase-detail-label">Order Date</span>
+                        <div class="purchase-detail-value"
+                            th:text="${order.orderDate != null ? #temporals.format(order.orderDate, 'MMM dd, yyyy') : 'N/A'}">
+                            Apr 21, 2026
+                        </div>
+                    </div>
+                    <div class="purchase-detail-metric">
+                        <span class="purchase-detail-label">Expected Delivery</span>
+                        <div class="purchase-detail-value"
+                            th:text="${order.expectedDeliveryDate != null ? #temporals.format(order.expectedDeliveryDate, 'MMM dd, yyyy') : 'N/A'}">
+                            Apr 24, 2026
+                        </div>
+                    </div>
+                    <div class="purchase-detail-metric">
+                        <span class="purchase-detail-label">Quantity Ordered</span>
+                        <div class="purchase-detail-value"><span th:text="${orderedQuantity}">2</span> Units</div>
+                    </div>
+                    <div class="purchase-detail-metric">
+                        <span class="purchase-detail-label">Approved By</span>
+                        <div class="purchase-detail-value"
+                            th:text="${order.approvedBy != null and !#strings.isEmpty(order.approvedBy) ? order.approvedBy : 'System Admin'}">
+                            System Admin
+                        </div>
+                    </div>
+                </div>
+
+                <div class="purchase-pricing-breakdown">
+                    <span class="purchase-detail-label">Pricing Breakdown</span>
+                    <div class="purchase-pricing-copy">
+                        Rs. <span th:text="${primaryUnitPrice != null ? primaryUnitPrice : '0.00'}">7000.00</span>
+                        x <span th:text="${orderedQuantity}">2</span> units =
+                        Rs. <span th:text="${order.totalAmount != null ? order.totalAmount : '0.00'}">14000.00</span>
+                    </div>
+                </div>
+
+                <div class="table-container purchase-items-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Quantity</th>
+                                <th>Unit Price</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:if="${order.items == null or order.items.isEmpty()}">
+                                <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+                                    No line items are attached to this purchase order.
+                                </td>
+                            </tr>
+                            <tr th:each="item : ${order.items}">
+                                <td th:text="${item.product != null ? item.product.name : 'Unknown Product'}">samsung galaxy M14</td>
+                                <td><span th:text="${item.quantity}">2</span> Units</td>
+                                <td th:text="${item.unitPrice != null ? 'Rs. ' + item.unitPrice : 'N/A'}">Rs. 7000.00</td>
+                                <td th:text="${item.unitPrice != null ? 'Rs. ' + (item.unitPrice * item.quantity) : 'N/A'}">
+                                    Rs. 14000.00
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="purchase-payment-panel" th:if="${canPay}">
+                    <p>Complete payment for this purchase order via Razorpay secure checkout.</p>
+                    <button type="button" class="btn btn-primary pay-now-button"
+                        th:data-order-id="${order.id}"
+                        th:data-amount="${order.totalAmount}">
+                        Pay Now - Rs. <span th:text="${order.totalAmount}">0.00</span>
+                    </button>
+                    <div id="paymentMessage" class="payment-message" aria-live="polite"></div>
+                </div>
+
+                <div class="purchase-payment-panel" th:if="${order.status != null and order.status.name() == 'PAID'}">
+                    <p class="payment-message success">Payment completed for this purchase order.</p>
+                </div>
+
+                <div class="purchase-status-note" th:if="${!canPay and order.status != null and order.status.name() == 'APPROVED'}">
+                    Payment will be enabled after the supplier accepts this purchase order.
+                </div>
+
+                <div class="purchase-status-note" th:if="${!canPay and order.status != null and order.status.name() == 'PENDING'}">
+                    Payment is unavailable while this purchase order is pending admin approval.
+                </div>
+
+                <div class="purchase-status-note"
+                    th:if="${!canPay and order.status != null and (order.status.name() == 'SHIPPED' or order.status.name() == 'DELIVERED' or order.status.name() == 'RECEIVED' or order.status.name() == 'PARTIALLY_RECEIVED')}">
+                    Payment is currently unavailable for this purchase order.
+                </div>
+
+                <div class="purchase-detail-footer">
+                    <div class="purchase-detail-actions">
+                        <a th:href="@{/purchases}" class="btn btn-neutral">Back to Orders</a>
+                        <a th:if="${order.status != null and order.status.name() == 'PAID'}"
+                            th:href="@{/purchases/invoice/{id}(id=${order.id})}" class="btn btn-primary">Download Invoice</a>
+                    </div>
+
+                    <div class="purchase-admin-actions">
+                        <form th:if="${order.status != null and order.status.name() == 'PENDING'}"
+                            th:action="@{/purchases/update-quantity/{id}(id=${order.id})}" method="post"
+                            class="purchase-quantity-form">
+                            <div>
+                                <label class="purchase-detail-label" for="quantity">Quantity</label>
+                                <input id="quantity" type="number" name="quantity" min="1" th:value="${orderedQuantity}" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Update Quantity</button>
+                        </form>
+
+                        <form sec:authorize="hasRole('ADMIN')" th:action="@{/purchases/delete/{id}(id=${order.id})}" method="post">
+                            <button type="submit" class="btn btn-danger"
+                                th:attr="onclick=|return confirm('Are you sure you want to delete purchase order #PO-${order.id}? This action cannot be undone.');|">Delete Order</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="purchase-payments" th:if="${payments != null and !payments.isEmpty()}">
+                <h3 class="purchase-payments-title">Payment History</h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Payment ID</th>
+                                <th>Amount</th>
+                                <th>Method</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th>Reference</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="payment : ${payments}">
+                                <td>#<span th:text="${payment.id}">0</span></td>
+                                <td th:text="${payment.amount != null ? 'Rs. ' + payment.amount : 'Rs. 0.00'}">Rs. 0.00</td>
+                                <td th:text="${payment.paymentMethod}">CASH</td>
+                                <td th:text="${payment.paymentStatus}">PENDING</td>
+                                <td th:text="${payment.paymentDate != null ? #temporals.format(payment.paymentDate, 'MMM dd, yyyy') : 'N/A'}">N/A</td>
+                                <td th:text="${payment.referenceId != null ? payment.referenceId : 'N/A'}">N/A</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <script src="https://checkout.razorpay.com/v1/checkout.js"
+            th:if="${canPay}"></script>
+        <script th:if="${canPay}"
+            th:inline="javascript">
+            (() => {
+                const payButtons = Array.from(document.querySelectorAll('.pay-now-button'));
+                const message = document.getElementById('paymentMessage');
+                const purchaseOrderId = Number(payButtons[0]?.dataset.orderId);
+
+                const setMessage = (text, type) => {
+                    if (message) {
+                        message.textContent = text;
+                        message.className = `payment-message ${type || ''}`;
+                    }
+                };
+
+                const setButtonsDisabled = (disabled) => {
+                    payButtons.forEach((button) => {
+                        button.disabled = disabled;
+                    });
+                };
+
+                const postJson = async (url, payload) => {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const data = await response.json().catch(() => ({}));
+                    if (!response.ok) {
+                        throw new Error(data.error || 'Payment request failed.');
+                    }
+                    return data;
+                };
+
+                payButtons.forEach((payButton) => payButton.addEventListener('click', async () => {
+                    setButtonsDisabled(true);
+                    setMessage('Opening Razorpay checkout...', '');
+
+                    try {
+                        const order = await postJson('/api/payments/create-order', { purchaseOrderId });
+                        const checkout = new Razorpay({
+                            key: order.key,
+                            amount: order.amount,
+                            currency: order.currency,
+                            name: order.name,
+                            description: order.description,
+                            order_id: order.orderId,
+                            method: {
+                                upi: true,
+                                card: true,
+                                netbanking: true,
+                                wallet: true,
+                                emi: true,
+                                paylater: true
+                            },
+                            config: {
+                                display: {
+                                    blocks: {
+                                        upiPreferred: {
+                                            name: 'Pay via UPI ID or QR',
+                                            instruments: [
+                                                {
+                                                    method: 'upi'
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    sequence: ['block.upiPreferred', 'upi', 'card', 'netbanking', 'wallet'],
+                                    preferences: {
+                                        show_default_blocks: true
+                                    }
+                                }
+                            },
+                            handler: async (response) => {
+                                setMessage('Verifying payment...', '');
+                                await postJson('/api/payments/verify', {
+                                    purchaseOrderId: String(purchaseOrderId),
+                                    razorpay_order_id: response.razorpay_order_id,
+                                    razorpay_payment_id: response.razorpay_payment_id,
+                                    razorpay_signature: response.razorpay_signature
+                                });
+                                setMessage('Payment completed. Refreshing order...', 'success');
+                                window.location.reload();
+                            },
+                            modal: {
+                                ondismiss: () => {
+                                    setButtonsDisabled(false);
+                                    setMessage('Payment was not completed.', 'error');
+                                }
+                            },
+                            theme: { color: '#4f46e5' }
+                        });
+                        checkout.open();
+                    } catch (error) {
+                        setButtonsDisabled(false);
+                        setMessage(error.message || 'Unable to start payment.', 'error');
+                    }
+                }));
+            })();
+        </script>
+    </div>
+</body>
+
+</html>

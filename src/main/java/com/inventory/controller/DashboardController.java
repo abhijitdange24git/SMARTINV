@@ -10,9 +10,10 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.inventory.dto.PredictionDTO;
@@ -48,7 +49,7 @@ public class DashboardController {
 
     @GetMapping("/")
     public String index() {
-        return "redirect:/dashboard";
+        return "login";
     }
 
     @GetMapping("/login")
@@ -121,5 +122,11 @@ public class DashboardController {
         storeSettingsService.updateBusinessName(businessName);
         redirectAttributes.addFlashAttribute("storeSettingsSuccessMessage", "Business name updated for invoices.");
         return "redirect:/dashboard";
+    }
+
+    @GetMapping("/api/prediction/{productId}")
+    @ResponseBody
+    public PredictionDTO getPredictionForProduct(@PathVariable Long productId) {
+        return predictionService.getPrediction(productId);
     }
 }

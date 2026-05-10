@@ -58,39 +58,81 @@ public class ReportService {
 
     public byte[] generatePurchaseOrderPdf(PurchaseOrder order) {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
-        Document document = new Document();
+        Document document = new Document(PageSize.A4, 36, 36, 36, 36);
         try {
             PdfWriter.getInstance(document, out);
             document.open();
 
-            Font titleFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 18);
-            Paragraph title = new Paragraph("PURCHASE ORDER #" + order.getId(), titleFont);
+            // Company name
+            String companyName = storeSettingsService != null ? storeSettingsService.getBusinessName() : "";
+            Paragraph company = new Paragraph(companyName, TITLE_FONT);
+            company.setAlignment(Element.ALIGN_CENTER);
+            company.setSpacingBefore(6f);
+            document.add(company);
+
+            // Invoice title
+            Paragraph title = new Paragraph("Purchase Order Invoice", SECTION_FONT);
             title.setAlignment(Element.ALIGN_CENTER);
+            title.setSpacingAfter(12f);
             document.add(title);
+
+            // Order details
+            document.add(new Paragraph("PO #: PO-" + order.getId(), BODY_FONT));
+            document.add(new Paragraph("Date: " + (order.getOrderDate() != null ? order.getOrderDate().format(REPORT_TIMESTAMP) : "N/A"), BODY_FONT));
+            document.add(new Paragraph("Supplier: " + (order.getSupplier() != null ? order.getSupplier().getName() : "N/A"), BODY_FONT));
+            document.add(new Paragraph("Status: " + (order.getStatus() != null ? order.getStatus().name() : "N/A"), BODY_FONT));
+            if (order.getExpectedDeliveryDate() != null) {
+                document.add(new Paragraph("Expected Delivery: " + order.getExpectedDeliveryDate().format(REPORT_TIMESTAMP), BODY_FONT));
+            }
             document.add(new Paragraph(" "));
 
-            document.add(new Paragraph("Supplier: " + order.getSupplier().getName()));
-            document.add(new Paragraph("Date: " + order.getOrderDate()));
-            document.add(new Paragraph(" "));
-
+            // Items table
             PdfPTable table = new PdfPTable(4);
             table.setWidthPercentage(100);
-            table.addCell("Product");
-            table.addCell("Quantity");
-            table.addCell("Unit Price");
-            table.addCell("Total");
+            table.setWidths(new float[]{4f, 1.5f, 2f, 2f});
 
-            for (PurchaseOrderItem item : order.getItems()) {
-                table.addCell(item.getProduct().getName());
-                table.addCell(String.valueOf(item.getQuantity()));
-                table.addCell(item.getUnitPrice().toString());
-                table.addCell(
-                        item.getUnitPrice().multiply(java.math.BigDecimal.valueOf(item.getQuantity())).toString());
+            addTableHeader(table, "Product");
+            addTableHeader(table, "Qty");
+            addTableHeader(table, "Unit Price");
+            addTableHeader(table, "Total");
+
+            if (order.getItems() != null && !order.getItems().isEmpty()) {
+                for (PurchaseOrderItem item : order.getItems()) {
+                    String productName = item.getProduct() != null ? item.getProduct().getName() : "N/A";
+                    addTableCell(table, productName);
+                    addTableCell(table, String.valueOf(item.getQuantity()));
+                    addTableCell(table, currency(item.getUnitPrice()));
+                    BigDecimal lineTotal = item.getUnitPrice() != null
+                            ? item.getUnitPrice().multiply(BigDecimal.valueOf(item.getQuantity()))
+                            : BigDecimal.ZERO;
+                    addTableCell(table, currency(lineTotal));
+                }
+            } else {
+                addTableCell(table, "N/A");
+                addTableCell(table, String.valueOf(order.getQuantity()));
+                addTableCell(table, "-");
+                addTableCell(table, currency(order.getTotalAmount()));
             }
             document.add(table);
 
+            // Total box
+            PdfPTable totals = new PdfPTable(1);
+            totals.setWidthPercentage(100);
+            totals.setSpacingBefore(12f);
+            PdfPCell totalCell = new PdfPCell(new Phrase("Total Amount: " + currency(order.getTotalAmount()), SECTION_FONT));
+            totalCell.setHorizontalAlignment(Element.ALIGN_RIGHT);
+            totalCell.setPadding(10f);
+            totalCell.setBorder(Rectangle.BOX);
+            totalCell.setBorderColor(new BaseColor(226, 232, 240));
+            totalCell.setBackgroundColor(new BaseColor(240, 253, 244));
+            totals.addCell(totalCell);
+            document.add(totals);
+
+            // Footer
             document.add(new Paragraph(" "));
-            document.add(new Paragraph("Total Amount: " + order.getTotalAmount()));
+            Paragraph footer = new Paragraph("Thank you for your business!", SMALL_FONT);
+            footer.setAlignment(Element.ALIGN_CENTER);
+            document.add(footer);
 
             document.close();
             return out.toByteArray();

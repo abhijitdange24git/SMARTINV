@@ -25,7 +25,7 @@ import com.inventory.service.SupplierService;
 import com.inventory.service.UserService;
 
 @Controller
-@RequestMapping("/users")
+@RequestMapping("/user-managment")
 @PreAuthorize("hasRole('ADMIN')")
 public class UserController {
 
@@ -53,21 +53,8 @@ public class UserController {
         model.addAttribute("userForm", new UserDTO());
         model.addAttribute("status", status);
         model.addAttribute("displayBusinessName", storeSettingsService.getBusinessName());
-        model.addAttribute("pageTitle", "Admin Workspace");
+        model.addAttribute("pageTitle", "User Management");
         return "users";
-    }
-
-    @PostMapping("/store-settings")
-    public String updateStoreSettings(@RequestParam("businessName") String businessName,
-            RedirectAttributes redirectAttributes) {
-        storeSettingsService.updateBusinessName(businessName);
-        redirectAttributes.addFlashAttribute("storeSettingsSuccessMessage", "Business name updated for invoices.");
-        return "redirect:/users";
-    }
-
-    @GetMapping("/store-settings")
-    public String storeSettingsFallback() {
-        return "redirect:/users";
     }
 
     @PostMapping("/save")
@@ -78,7 +65,7 @@ public class UserController {
         } catch (RuntimeException ex) {
             redirectAttributes.addAttribute("status", "create-error");
         }
-        return "redirect:/users";
+        return "redirect:/user-managment";
     }
 
     @PostMapping("/role/{id}")
@@ -93,7 +80,7 @@ public class UserController {
         } catch (RuntimeException ex) {
             redirectAttributes.addAttribute("status", "update-error");
         }
-        return "redirect:/users";
+        return "redirect:/user-managment";
     }
 
     @PostMapping("/password/{id}")
@@ -106,7 +93,7 @@ public class UserController {
         } catch (RuntimeException ex) {
             redirectAttributes.addAttribute("status", "password-error");
         }
-        return "redirect:/users";
+        return "redirect:/user-managment";
     }
 
     @PostMapping("/delete/{id}")
@@ -117,7 +104,7 @@ public class UserController {
         } catch (RuntimeException ex) {
             redirectAttributes.addAttribute("status", "delete-error");
         }
-        return "redirect:/users";
+        return "redirect:/user-managment";
     }
 
     @GetMapping("/report/export/pdf")

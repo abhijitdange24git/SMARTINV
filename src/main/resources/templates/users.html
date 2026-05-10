@@ -2,11 +2,6 @@
 
 <body>
     <div id="users_content">
-        <div th:if="${storeSettingsSuccessMessage != null}"
-            style="margin-bottom: 1rem; padding: 0.9rem 1rem; border-radius: 12px; background: #dcfce7; color: #166534; font-weight: 600;"
-            th:text="${storeSettingsSuccessMessage}">
-            Business name updated for invoices.
-        </div>
         <div th:if="${status == 'created'}"
             style="margin-bottom: 1rem; padding: 0.9rem 1rem; border-radius: 12px; background: #dcfce7; color: #166534; font-weight: 600;">
             User account created successfully.
@@ -30,29 +25,8 @@
 
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
             <p style="color: var(--text-secondary);">Manage user access, account roles, and workspace permissions.</p>
-            <a th:href="@{/users/report/export/pdf}" class="btn btn-primary">User Report</a>
+            <a th:href="@{/user-managment/report/export/pdf}" class="btn btn-primary">User Report</a>
         </div>
-
-        <section class="store-settings-panel">
-            <div class="store-settings-panel__topline"></div>
-            <div class="store-settings-panel__header">
-                <div>
-                    <h2 class="store-settings-panel__title">Store Settings</h2>
-                    <p class="store-settings-panel__subtitle">Set the business name shown on your purchase and sales invoices.</p>
-                </div>
-            </div>
-            <form class="store-settings-form" th:action="@{/users/store-settings}" action="/users/store-settings" method="post">
-                <label class="store-settings-form__label" for="businessName">Business Name</label>
-                <div class="store-settings-form__row">
-                    <div class="store-settings-form__field">
-                        <input id="businessName" class="store-settings-form__input" type="text" name="businessName"
-                            th:value="${displayBusinessName}" value="SmartInv" required maxlength="120">
-                        <p class="store-settings-form__hint">This name will appear on generated purchase and sales invoices.</p>
-                    </div>
-                    <button type="submit" class="btn store-settings-form__button">Save Name</button>
-                </div>
-            </form>
-        </section>
 
         <section class="user-create-panel">
             <div class="user-create-panel__topline"></div>
@@ -61,9 +35,9 @@
                     <h2 class="user-create-panel__title">Create User</h2>
                     <p class="user-create-panel__subtitle">Set up staff, manager, admin, or supplier accounts with a cleaner form flow and better linked supplier selection.</p>
                 </div>
-                <span class="user-create-panel__badge">Admin Workspace</span>
+                <span class="user-create-panel__badge">User Management</span>
             </div>
-            <form class="user-create-form" th:action="@{/users/save}" method="post">
+            <form class="user-create-form" th:action="@{/user-managment/save}" method="post">
                 <div class="user-create-form__grid">
                     <div class="user-create-form__field">
                         <label class="user-create-form__label" for="newUsername">Username</label>
@@ -111,9 +85,8 @@
                 <thead>
                     <tr>
                         <th>User</th>
-                        <th>Role & Status</th>
-                        <th>Supplier Link</th>
                         <th>Access Controls</th>
+                        <th>Role & Status</th>
                         <th>Password</th>
                         <th>Delete</th>
                     </tr>
@@ -126,19 +99,16 @@
                             <div style="font-size: 0.8rem; color: var(--text-muted);" th:text="${user.email}">email@example.com</div>
                         </td>
                         <td>
-                            <span class="badge"
-                                th:classappend="${user.enabled ? ' badge-normal' : ' badge-warning'}"
-                                th:text="${user.role + (user.enabled ? ' / Active' : ' / Inactive')}">STAFF / Active</span>
-                        </td>
-                        <td th:text="${user.supplier != null ? user.supplier.name : 'No linked supplier'}">No linked supplier</td>
-                        <td>
-                            <form th:action="@{/users/role/{id}(id=${user.id})}" method="post"
+                            <form th:action="@{/user-managment/role/{id}(id=${user.id})}" method="post"
                                 style="display: flex; flex-direction: column; gap: 0.5rem; min-width: 210px;">
                                 <select name="role" style="padding: 0.6rem 0.75rem; border-radius: 10px; border: 1px solid #cbd5e1;">
                                     <option th:each="roleOption : ${roles}" th:value="${roleOption}"
                                         th:text="${roleOption}" th:selected="${roleOption == user.role}">STAFF</option>
                                 </select>
-                                <select name="supplierId" style="padding: 0.6rem 0.75rem; border-radius: 10px; border: 1px solid #cbd5e1;">
+                                <select name="supplierId" data-access-supplier-select
+                                    th:hidden="${user.role != T(com.inventory.entity.Role).SUPPLIER}"
+                                    th:disabled="${user.role != T(com.inventory.entity.Role).SUPPLIER}"
+                                    style="padding: 0.6rem 0.75rem; border-radius: 10px; border: 1px solid #cbd5e1;">
                                     <option value="">No supplier assignment</option>
                                     <option th:each="supplier : ${suppliers}" th:value="${supplier.id}"
                                         th:text="${supplier.name}"
@@ -153,16 +123,28 @@
                             </form>
                         </td>
                         <td>
-                            <form th:action="@{/users/password/{id}(id=${user.id})}" method="post"
-                                style="display: flex; flex-direction: column; gap: 0.5rem; min-width: 190px;">
-                                <input type="password" name="newPassword" placeholder="New password" required
-                                    style="padding: 0.6rem 0.75rem; border-radius: 10px; border: 1px solid #cbd5e1;">
-                                <button type="submit" class="btn"
-                                    style="background: #ede9fe; color: #5b21b6; border: none; cursor: pointer;">Reset Password</button>
+                            <span class="badge"
+                                th:classappend="${user.enabled ? ' badge-normal' : ' badge-warning'}"
+                                th:text="${user.role + (user.enabled ? ' / Active' : ' / Inactive')}">STAFF / Active</span>
+                        </td>
+                        <td>
+                            <form th:action="@{/user-managment/password/{id}(id=${user.id})}" method="post"
+                                class="user-password-reset">
+                                <button type="button" class="btn user-password-reset__toggle"
+                                    data-password-reset-toggle>Reset Password</button>
+                                <div class="user-password-reset__fields" data-password-reset-fields hidden>
+                                    <input type="password" name="newPassword" placeholder="New password" required
+                                        class="user-password-reset__input" disabled>
+                                    <div class="user-password-reset__actions">
+                                        <button type="submit" class="btn user-password-reset__submit">Save</button>
+                                        <button type="button" class="btn user-password-reset__cancel"
+                                            data-password-reset-cancel>Cancel</button>
+                                    </div>
+                                </div>
                             </form>
                         </td>
                         <td>
-                            <form th:action="@{/users/delete/{id}(id=${user.id})}" method="post" style="margin: 0;">
+                            <form th:action="@{/user-managment/delete/{id}(id=${user.id})}" method="post" style="margin: 0;">
                                 <button type="submit" class="btn"
                                     style="background: #fff1f2; color: #dc2626; border: none; cursor: pointer;"
                                     onclick="return confirm('Delete this user account?');">Delete</button>
@@ -195,6 +177,57 @@
 
                 syncSupplierField();
                 roleSelect.addEventListener('change', syncSupplierField);
+
+                document.querySelectorAll('form select[name="role"]').forEach(function (rowRoleSelect) {
+                    var form = rowRoleSelect.closest('form');
+                    var supplierSelect = form ? form.querySelector('[data-access-supplier-select]') : null;
+
+                    if (!supplierSelect) {
+                        return;
+                    }
+
+                    function syncRowSupplierSelect() {
+                        var showSupplierSelect = rowRoleSelect.value === 'SUPPLIER';
+                        supplierSelect.hidden = !showSupplierSelect;
+                        supplierSelect.disabled = !showSupplierSelect;
+
+                        if (!showSupplierSelect) {
+                            supplierSelect.value = '';
+                        }
+                    }
+
+                    syncRowSupplierSelect();
+                    rowRoleSelect.addEventListener('change', syncRowSupplierSelect);
+                });
+
+                document.querySelectorAll('[data-password-reset-toggle]').forEach(function (toggleButton) {
+                    var form = toggleButton.closest('.user-password-reset');
+                    var fields = form ? form.querySelector('[data-password-reset-fields]') : null;
+                    var input = fields ? fields.querySelector('input[name="newPassword"]') : null;
+                    var cancelButton = form ? form.querySelector('[data-password-reset-cancel]') : null;
+
+                    if (!form || !fields || !input) {
+                        return;
+                    }
+
+                    function closeResetBox() {
+                        fields.hidden = true;
+                        input.disabled = true;
+                        input.value = '';
+                        toggleButton.hidden = false;
+                    }
+
+                    toggleButton.addEventListener('click', function () {
+                        fields.hidden = false;
+                        input.disabled = false;
+                        toggleButton.hidden = true;
+                        input.focus();
+                    });
+
+                    if (cancelButton) {
+                        cancelButton.addEventListener('click', closeResetBox);
+                    }
+                });
             }());
         </script>
     </div>
